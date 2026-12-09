@@ -1,5 +1,7 @@
 # MAICoS paper
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25020341.svg)](https://doi.org/10.5281/zenodo.25020341)
+
 Sources, data and analysis code of the paper *MAICoS: A toolkit for the Molecular
 Analysis of Interfacial and Confined Systems*: the LaTeX files of the main text and the
 supplementary material (REVTeX 4.2), the simulation setup, the MAICoS analyses, their
@@ -66,13 +68,14 @@ The trajectories are not part of this repository. To redo the analysis from scra
    (`analysis/parallel_maicos.py`), with one worker per CPU.
 4. **Make the figures** with `make figures`.
 
-The processed data were analyzed with MAICoS at commit
-[`10fe2e4e`](https://github.com/atomistic-lab/maicos/commit/10fe2e4eff9a2f03f5f4a60b2772cf9c98c586ff),
-which `analysis/requirements.txt` installs.
+The processed data were analyzed with MAICoS 0.13.2.
 
 ## Reference
 
 If you use MAICoS for your work, please read and cite our preprint.
+
+This repository is archived on Zenodo under the DOI
+[10.5281/zenodo.25020341](https://doi.org/10.5281/zenodo.25020341); please cite it if you use its data or code.
 
 ## License
 

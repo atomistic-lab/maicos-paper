@@ -119,6 +119,8 @@ def collect_tex(name, seen):
             + stripped.replace("../si/", "").replace("../references/", "")
         )
     for graphic in find_graphics(stripped):
+        if graphic.startswith("\\"):  # a macro such as \sipdf, bundled separately
+            continue
         target = resolve_graphic(graphic)
         (SRC / target).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(MS_DIR / target, SRC / target)

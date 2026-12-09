@@ -29,6 +29,7 @@ authors:
   - family-names: Schlaich
     given-names: Alexander
     orcid: "https://orcid.org/0000-0002-4250-363X"
+doi: 10.5281/zenodo.25020341
 repository-code: "https://github.com/atomistic-lab/maicos-paper"
 license: CC-BY-4.0
 keywords:

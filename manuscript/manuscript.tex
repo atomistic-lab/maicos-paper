@@ -14,10 +14,10 @@
   % supplemental_info.aux, written by `make pdfs`), not with xr:
   % arXiv deletes .aux files before compiling.
   % supplemental_info.pdf is taken from this folder if present, else from ../si/.
-  \usepackage{pdfpages}
+  \usepackage{graphicx}
   \makeatletter
   % \newlabel{<label>}{{<number>}{S<page>}{<title>}{<anchor>}{<file>}}
-  % -> \r@si-<label> with anchor si.<page>, the page anchor set by \includepdf
+  % -> \r@si-<label> with anchor si.<page>, the page anchor set by \appendsipages
   \def\si@newlabel#1#2{\si@@newlabel{#1}#2{}{}{}{}{}\si@end}
   \def\si@@newlabel#1#2#3#4#5#6#7\si@end{%
     \expandafter\xdef\csname r@si-#1\endcsname{%
@@ -30,10 +30,44 @@
       \PackageWarningNoLine{manuscript}{No si-labels.tex: references to the SI
         are undefined. Run `make pdfs` first}}
   \endgroup
-  \makeatother
   \IfFileExists{supplemental_info.pdf}
     {\def\sipdf{supplemental_info.pdf}}
     {\def\sipdf{../si/supplemental_info.pdf}}
+  % One page per SI page, with the SI page drawn in the page body and the anchor
+  % si.<n> on it.
+  % Not pdfpages: it draws its pages at the next shipout, but the revtex output
+  % routine ships each page one cycle late, so every SI page would land one page
+  % early (and pdfpages' lscape makes revtex rotate all pages).
+  % For the same reason \pagestyle{empty} would also hit the last main page.
+  % Instead, head and foot stay empty from the page of the label si@first on;
+  % \label takes the page number at shipout, so the late shipout does not matter.
+  \usepackage{refcount}
+  \setrefcountdefault{2147483647}% first run: no page is an SI page yet
+  \def\si@nohead#1{%
+    \expandafter\let\csname si@\string#1\endcsname#1%
+    \edef#1{\noexpand\ifnum\noexpand\c@page<\noexpand\getpagerefnumber{si@first}%
+      \relax\expandafter\noexpand\csname si@\string#1\endcsname\noexpand\fi}}
+  \newcount\si@n
+  \newcommand{\appendsipages}{%
+    \onecolumngrid% balances the columns of the last page
+    \clearpage
+    \si@nohead\@oddhead \si@nohead\@evenhead
+    \si@nohead\@oddfoot \si@nohead\@evenfoot
+    \pdfximage{\sipdf}%
+    \edef\si@pages{\the\pdflastximagepages}%
+    \si@n=\z@
+    \loop\ifnum\si@n<\si@pages\relax
+      \advance\si@n\@ne
+      \noindent\hypertarget{si.\the\si@n}{}%
+      \ifnum\si@n=\@ne \label{si@first}\fi
+      % shift from the first baseline to the top left corner of the paper
+      \rlap{\hspace*{-\dimexpr1in+\hoffset+\oddsidemargin\relax}%
+        \raisebox{\dimexpr\topskip+1in+\voffset+\topmargin+\headheight+\headsep
+          -\paperheight\relax}[\z@][\z@]{%
+          \includegraphics[page=\the\si@n]{\sipdf}}}%
+      \clearpage
+    \repeat}
+  \makeatother
 \else
   \externaldocument[si-]{../si/supplemental_info}
 \fi
@@ -135,12 +169,7 @@ All data shown in this work were analyzed with MAICoS version 0.13.2.
 \bibliography{../references/references}
 
 \ifappendsi
-  \clearpage
-  % Anchor si.<n> on the n-th SI page (pdfpages' own `link` option misplaces
-  % its anchors by one page here)
-  \newcounter{sipage}
-  \includepdf[pages=-,pagecommand={\thispagestyle{empty}%
-    \stepcounter{sipage}\hypertarget{si.\arabic{sipage}}{}}]{\sipdf}
+  \appendsipages
 \fi
 
 \end{document}

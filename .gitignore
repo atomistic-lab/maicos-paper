@@ -1,0 +1,339 @@
+# Ignore PDF output files
+manuscript*.pdf
+supplemental_info*.pdf
+
+# Ignore generated figures
+si/figures/*.pdf
+manuscript/figures/*.pdf
+
+# Ignore Comments from other authors
+comments*.pdf
+*.afdesign
+
+# General ignore files
+.DS_Store
+__pycache__
+*venv
+
+## Core latex/pdflatex auxiliary files:
+*.aux
+*.lof
+*.log
+*.lot
+*.fls
+*.out
+*.toc
+*.fmt
+*.fot
+*.cb
+*.cb2
+.*.lb
+
+## gromacs
+*#*
+*.trr
+*.xtc
+*.edr
+*.tpr
+*.top
+
+## lammps
+*.lammpstrj
+
+## Intermediate documents:
+*.dvi
+*.xdv
+*-converted-to.*
+# these rules might exclude image files for figures etc.
+# *.ps
+# *.eps
+# *.pdf
+
+## Generated if empty string is given at "Please type another file name for output:"
+.pdf
+
+## Bibliography auxiliary files (bibtex/biblatex/biber):
+*.bbl
+*.bcf
+*.blg
+*-blx.aux
+*-blx.bib
+*.run.xml
+
+## Build tool auxiliary files:
+*.fdb_latexmk
+*.synctex
+*.synctex(busy)
+*.synctex.gz
+*.synctex.gz(busy)
+*.pdfsync
+
+## Build tool directories for auxiliary files
+# latexrun
+latex.out/
+
+## Auxiliary and intermediate files from other packages:
+# algorithms
+*.alg
+*.loa
+
+# achemso
+acs-*.bib
+
+# revtex
+*Notes.bib
+
+# amsthm
+*.thm
+
+# beamer
+*.nav
+*.pre
+*.snm
+*.vrb
+
+# changes
+*.soc
+
+# comment
+*.cut
+
+# cprotect
+*.cpt
+
+# elsarticle (documentclass of Elsevier journals)
+*.spl
+
+# endnotes
+*.ent
+
+# fixme
+*.lox
+
+# feynmf/feynmp
+*.mf
+*.mp
+*.t[1-9]
+*.t[1-9][0-9]
+*.tfm
+
+#(r)(e)ledmac/(r)(e)ledpar
+*.end
+*.?end
+*.[1-9]
+*.[1-9][0-9]
+*.[1-9][0-9][0-9]
+*.[1-9]R
+*.[1-9][0-9]R
+*.[1-9][0-9][0-9]R
+*.eledsec[1-9]
+*.eledsec[1-9]R
+*.eledsec[1-9][0-9]
+*.eledsec[1-9][0-9]R
+*.eledsec[1-9][0-9][0-9]
+*.eledsec[1-9][0-9][0-9]R
+
+# glossaries
+*.acn
+*.acr
+*.glg
+*.glo
+*.gls
+*.glsdefs
+
+# gnuplottex
+*-gnuplottex-*
+
+# gregoriotex
+*.gaux
+*.gtex
+
+# htlatex
+*.4ct
+*.4tc
+*.idv
+*.lg
+*.trc
+*.xref
+
+# hyperref
+*.brf
+
+# knitr
+*-concordance.tex
+# TODO Comment the next line if you want to keep your tikz graphics files
+*.tikz
+*-tikzDictionary
+
+# listings
+*.lol
+
+# makeidx
+*.idx
+*.ilg
+*.ind
+*.ist
+
+# minitoc
+*.maf
+*.mlf
+*.mlt
+*.mtc[0-9]*
+*.slf[0-9]*
+*.slt[0-9]*
+*.stc[0-9]*
+
+# minted
+_minted*
+*.pyg
+
+# morewrites
+*.mw
+
+# nomencl
+*.nlg
+*.nlo
+*.nls
+
+# pax
+*.pax
+
+# pdfpcnotes
+*.pdfpc
+
+# sagetex
+*.sagetex.sage
+*.sagetex.py
+*.sagetex.scmd
+
+# scrwfile
+*.wrt
+
+# sympy
+*.sout
+*.sympy
+sympy-plots-for-*.tex/
+
+# pdfcomment
+*.upa
+*.upb
+
+# pythontex
+*.pytxcode
+pythontex-files-*/
+
+# jupyter
+**/.ipynb_checkpoints/
+.nfs*
+
+# MDA
+*offsets.lock
+*offsets.npz
+
+# tcolorbox
+*.listing
+
+# thmtools
+*.loe
+
+# TikZ & PGF
+*.dpth
+*.md5
+*.auxlock
+
+# todonotes
+*.tdo
+
+# vhistory
+*.hst
+*.ver
+
+# easy-todo
+*.lod
+
+# xcolor
+*.xcp
+
+# xmpincl
+*.xmpi
+
+# xindy
+*.xdy
+
+# xypic precompiled matrices
+*.xyc
+
+# endfloat
+*.ttt
+*.fff
+
+# Latexian
+TSWLatexianTemp*
+
+## Editors:
+# WinEdt
+*.bak
+*.sav
+
+# Texpad
+.texpadtmp
+
+# LyX
+*.lyx~
+
+# Kile
+*.backup
+
+# KBibTeX
+*~[0-9]*
+
+# auto folder when using emacs and auctex
+./auto/*
+*.el
+
+# expex forward references with \gathertags
+*-tags.tex
+
+# standalone packages
+*.sta
+
+# ignore all files in the data folder except the README.md, the shared simulation inputs
+# (util.py, templates/), the simulation notebooks, the calibration figures of the SI and the
+# GROMACS inputs of every simulation (<system>/<run>/ and <system>/calibration/<run>/): start
+# structure, topology, index groups and the mdp file of each step.
+# Folders are re-included one level deep only so that the files listed can be matched.
+raw_data/*
+!raw_data/*/
+raw_data/*/*
+!raw_data/README.md
+!raw_data/util.py
+!raw_data/*/run.ipynb
+!raw_data/*/*/
+raw_data/*/*/*
+!raw_data/*/calibration/*.pdf
+!raw_data/*/calibration/*/
+raw_data/*/calibration/*/*
+!raw_data/*/*/input.gro
+!raw_data/*/*/topol.top
+!raw_data/*/*/index.ndx
+!raw_data/*/*/*.mdp
+!raw_data/*/calibration/*/input.gro
+!raw_data/*/calibration/*/topol.top
+!raw_data/*/calibration/*/index.ndx
+!raw_data/*/calibration/*/*.mdp
+raw_data/**/*_mdout.mdp
+!raw_data/templates/
+!raw_data/templates/**
+# local backups of old setups
+raw_data/*.back/
+raw_data/*-old/
+
+# Parallel re-runs with the maicos pmda branch
+analysis/pmda/
+processed_data_pmda/
+
+# arXiv upload bundle (make arxiv)
+arxiv/
+
+# SI labels for the build with the SI appended, written by make pdfs
+manuscript/si-labels.tex

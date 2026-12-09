@@ -1,0 +1,11 @@
+; -----------------------------------------------------------------------------
+; ELECTROSTATICS
+; -----------------------------------------------------------------------------
+coulombtype              = pme
+coulomb-modifier         = Potential-shift
+rcoulomb                 = 1.4          ; nm
+fourierspacing           = 0.12         ; nm
+pme_order                = 4
+ewald-rtol               = 1e-5
+ewald-geometry           = {{ ewald_geometry | default("3d") }}
+

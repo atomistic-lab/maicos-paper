@@ -1,0 +1,20 @@
+{#
+Berger DPPC (Berger, Edholm and Jähnig, Biophys. J. 72, 2002 (1997)): the lipid and GROMOS
+parameters of berger/ffnonbonded.itp, berger/ffbonded.itp and berger/lipid.itp, and the
+molecule type of berger/dppc.itp, copied from raw_data/water-lipid-membrane/*/input/ff (whose
+forcefield.itp differs from topol.top only in its [ defaults ]). Changes to the copies:
+ffnonbonded.itp has no OW and HW atom types and no OW-OW pair (the SPC/E types come from
+spce.itp, which must be listed before this template; Berger had the same c6 and c12, rounded
+differently), and ffbonded.itp includes ff_dum.itp with Jinja instead of #include, so the
+rendered topology is self-contained. The explicit water-lipid pairs are unchanged.
+Rendered by topol.top once per section.
+#}
+{% if section == "atomtypes" %}
+#define _FF_GROMACS
+#define _FF_GROMACS1
+{% include "topology/berger/ffnonbonded.itp" %}
+{% include "topology/berger/ffbonded.itp" %}
+{% include "topology/berger/lipid.itp" %}
+{% elif section == "moleculetype" %}
+{% include "topology/berger/dppc.itp" %}
+{% endif %}

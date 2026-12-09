@@ -1,0 +1,127 @@
+\section{Introduction}
+
+Interfacial and confined systems, such as biological membranes, nanoparticles, thin
+films, or porous media, are central to many fields of science, including physics,
+chemistry, materials science, and biology\cite{wollInterfacialSystemsChemistry2009,
+darlingPerspectiveInterfacialMaterials2018, gonellaWaterChargedInterfaces2021, huberSoftMatterHard2015, kavokineFluidsNanoscaleContinuum2021}.
+Their unique properties can be exploited, e.g., for catalysis, separation, energy
+storage/conversion, or depollution\cite{shollSevenChemicalSeparations2016, vandervoortIntroductionPorousMaterials2019}, yet
+the microscopic phenomena that are responsible for their unconventional structure, phase
+behavior, transport, and reactivity often challenge existing theoretical formalisms
+\cite{kavokineFluidsNanoscaleContinuum2021,bocquetNanofluidicsBulkInterfaces2010}. To effectively characterize these
+systems, it is often necessary to extract position-dependent observables such as
+mass/charge/electron densities, molecular orientations, dielectric permittivity,
+or velocity profiles\cite{israelachviliIntermolecularSurfaceForces1992,
+fumagalliAnomalouslyLowDielectric2018, briscoeBoundaryLubricationWater2006}.
+Molecular simulations, and in particular molecular dynamics
+(MD)\cite{frenkelUnderstandingMolecularSimulation2002},
+have proven to be a powerful tool allowing for the study of interfacial and confined
+systems, where position-dependent observables are straightforwardly accessible.
+Since their first applications in the 1950s and 1960s\cite{alderPhaseTransitionHard1957,
+rahmanCorrelationsMotionAtoms1964}, MD simulations have
+evolved drastically, benefiting from the steady increase in computing power and from
+efficient algorithms available in many open-source simulation packages, which make
+simulations of millions of atoms possible today.
+
+With the advancing role of computational approaches, the corresponding scientific
+findings and published papers are increasingly dependent on the algorithms and
+software that underpin the reported research\cite{horsfallResearchSoftwareEngineering2023}.
+To ensure scientific quality, the FAIR (findability, accessibility,
+interoperability, and reusability) guiding principles have been established
+\cite{wilkinsonFAIRGuidingPrinciples2016}, which aim to enhance the reusability and
+reproducibility of scientific data.
+According to these principles, reproducibility requires not only transparent simulation
+software but also transparent and interoperable methods for the analysis of the
+simulation data.
+While open-source simulation codes and FAIR workflows for data are
+nowadays well established, the majority of simulation workflows, including the
+post-processing analysis, remain poorly documented and typically unavailable,
+involving ad hoc scripts and manual steps\cite{huntSim2LsFAIRSimulation2022}.
+
+At the same time, considerable effort has been invested in developing analysis
+tools that are both robust and reproducible. There exists a large
+variety of libraries that address the need for manipulating raw simulation data and
+calculating observables, such as MDAnalysis\cite{michaud-agrawalMDAnalysisToolkitAnalysis2011, gowersMDAnalysisPythonPackage2016},
+MDTraj\cite{mcgibbonMDTrajModernOpen2015}, LOOS\cite{romoLightweightObjectOriented2014}, PyTraj/cpptraj
+\cite{roePTRAJCPPTRAJSoftware2013, nguyenPYTRAJInteractiveData2016}, or chemfiles
+\cite{frauxChemfilesChemfilesVersion2021}, each with its own advantages and drawbacks
+inherent to its implementation strategy. Furthermore, the Visual
+Molecular Dynamics package (VMD)\cite{humphreyVMDVisualMolecular1996} offers a rich
+infrastructure of plugins, e.g., for density profiles\cite{giorginoComputing1DAtomic2014} or
+radial distribution functions (RDFs)\cite{levineFastAnalysisMolecular2011}.
+Complementary tools include AMEP\cite{hechtAMEPActiveMatter2025} for active and continuum matter
+analyses, TRAVIS\cite{brehmTRAVISFreeAnalyzer2020} with planar density and
+RDF capabilities, 2Danalysis\cite{ramirez2DanalysisToolboxAnalysis2025} for membrane and biopolymer
+projections, DynoPore\cite{kunigalvijayashankarDynoPorePackageAnalyze2026} for
+confined-geometry densities and dynamics, MDSuite\cite{toveyMDSuiteComprehensivePostProcessing2023} for
+tensor-accelerated post-processing, and PoreAna\cite{krausPoreAna2024} for
+pore-resolved density and dipole order profiles.
+While these tools offer solid analysis implementations, they typically do not provide
+a unified treatment of different geometries. Moreover, seemingly simple analyses, such
+as the calculation of linear density profiles, are often implemented in ad hoc scripts
+without rigorous validation or continuous testing.
+There are also more challenging analysis tasks, which we discuss below. For some of
+these, dedicated packages already exist, such as
+LiPyphilic\cite{smithLiPyphilicPythonToolkit2021} for membrane analysis, Pytim
+\cite{segaPytimPythonPackage2018} for analyzing instantaneous interfaces, or taurenmd
+\cite{teixeiraTaurenmdCommandLineInterface2020} for general structural properties.
+
+Even though these packages already cover a wide range of applications, there is still a
+need for further post-processing analysis tools. For instance, the implementation of
+dielectric permittivity profiles is far from trivial and has already led to controversies in the
+community\cite{zhuAnomalousDielectricBehavior2012, gekleCommentAnomalousDielectric2013, satoHydrophobicSurfaceEnhances2018,
+locheCommentHydrophobicSurface2019}. Additionally, most of the mentioned approaches do not focus on
+interfacial or confined systems of different geometries, whose analysis frequently
+requires profiles of molecular properties, such as orientations, velocities, or
+temperatures, or pair distribution functions (PDFs) in one or two dimensions.
+
+Here, we present MAICoS, an object-oriented Python package for analyzing MD simulations
+of interfacial and confined systems. MAICoS is built on top of, and extends,
+the MDAnalysis
+library\cite{michaud-agrawalMDAnalysisToolkitAnalysis2011, gowersMDAnalysisPythonPackage2016}, which provides the backend for reading
+different trajectory formats and elementary infrastructure. All algorithms make use
+of the efficient numerical libraries wrapped by
+NumPy\cite{harrisArrayProgrammingNumPy2020} and SciPy\cite{virtanenSciPyFundamentalAlgorithms2020}, which take advantage
+of the SIMD architecture of modern processors.
+Analyses can be performed from the Python interpreter as well as from the
+command line.
+The command-line interface allows quick day-to-day analysis of simulations, while
+the Python interface offers high flexibility in post-processing the data and
+allows for consistent workflows, for example in
+Jupyter\cite{kluyverJupyterNotebooksPublishing2016} notebooks.
+All analysis modules are tested in a continuous integration (CI)
+pipeline\cite{vasilescuQualityProductivityOutcomes2015}, including tests against
+systems with analytically known results.
+The extensive online
+documentation\cite{maicosdeveloperteamMAICoSMolecularAnalysis2026} not only provides all relevant details
+of the user interface but also gives further explanations and commented
+examples.
+As should be standard for reproducible data analysis, the full stack employed in this
+manuscript, from the simulation input and data processing up to the publication-ready
+figures, is openly available\cite{stoossDataMAICoSToolkit2026}.
+
+The user interface has been designed to be intuitive and straightforward and is based
+on that of MDAnalysis. MAICoS is therefore easy to use for those who
+are already familiar with this popular package, and new users can
+get started quickly.
+MAICoS assists the user by providing sensible default values for common
+scenarios, while all parameters remain adjustable.
+Being part of the MDAnalysis
+ecosystem\cite{alibayMDAKitsFrameworkFAIRCompliant2023},
+MAICoS benefits from robust and well-tested
+functionality, while adding features that are not part of the
+core analysis classes of MDAnalysis, such as statistical error estimates, a check for
+time correlations between frames, and on-the-fly output.
+The architecture of MAICoS is highly modular, yet
+simple and easy to read, with a shallow class hierarchy. It provides basic
+geometric routines for planar, cylindrical, and spherical interfaces with complementary
+profiling and weighting functions that allow for fast and flexible implementation of new
+applications. MAICoS serves as a continuously growing hub of routines, where new analysis
+modules can be built on the base classes and shared with the
+community.
+
+In \cref{sec:methods}, we present the foundations of MAICoS and provide
+an overview of the currently available analysis modules. Then, in
+\cref{sec:application}, we study several confined water systems in
+planar, cylindrical, and spherical geometry as examples. 
+\Cref{sec:conclusion} concludes with a perspective on possible future extensions.

@@ -1,0 +1,70 @@
+; SPC/E water in a (40,40) carbon nanotube
+
+[ defaults ]
+; nbfunc  comb-rule gen-pairs fudgeLJ fudgeQQ
+  1       1         yes       1.0     1.0
+
+[ atomtypes ]
+;name  at.num  mass      charge  ptype   c6            c12
+ OW    8       15.99940  -0.8476 A       0.0026173456  2.634129e-06
+ HW    1       1.00800    0.4238 A       0             0
+
+[ atomtypes ]
+;name  at.num  mass      charge  ptype   c6            c12
+ C     6       12.01100   0.000  A       0             0
+
+[ nonbond_params ]
+; i  j   func   c6            c12
+  C  OW  1      0.0024751208  3.606306e-06    ; GROMOS 53A6
+
+[ moleculetype ]
+; molname       nrexcl
+SOL             2
+
+[ atoms ]
+;   nr   type  resnr residue  atom   cgnr     charge       mass
+     1  OW         1    SOL     OW      1      -0.8476   15.99940
+     2  HW         1    SOL    HW1      1       0.4238    1.00800
+     3  HW         1    SOL    HW2      1       0.4238    1.00800
+
+#ifndef FLEXIBLE
+[ settles ]
+; OW    funct   doh     dhh
+1       1       0.1     0.16330
+
+[ exclusions ]
+1       2       3
+2       1       3
+3       1       2
+#else
+; flexible SPC/E, only for the energy minimisation
+[ bonds ]
+; i     j       funct   length  force.c.
+1       2       1       0.1     345000
+1       3       1       0.1     345000
+
+[ angles ]
+; i     j       k       funct   angle   force.c.
+2       1       3       1       109.47  383
+#endif
+
+[ moleculetype ]
+; molname       nrexcl
+CNT             1
+
+[ atoms ]
+;   nr   type  resnr residue  atom   cgnr     charge       mass
+     1  C          1    CNT     C       1      0          12.01100
+
+[ position_restraints ]
+; ai   funct    fc
+   1     1     1000000    1000000    1000000 ; restrained to its reference position
+
+[ system ]
+; Name
+SPC/E water in a (40,40) carbon nanotube
+
+[ molecules ]
+; Compound        #mols
+CNT               3360
+SOL               3435

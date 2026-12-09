@@ -1,0 +1,59 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have presented MAICoS, a versatile framework for analyzing interfacial and confined
+systems from molecular simulations. The sustainable development of MAICoS is supported
+by its existing international user base and by its integration into the
+MDAnalysis ecosystem as an MDAKit\cite{alibayMDAKitsFrameworkFAIRCompliant2023}.
+Its object-oriented design supports planar,
+cylindrical, and spherical geometries, enabling consistent and transferable analysis
+across diverse physical environments. Generic geometric base classes and customizable
+weighting functions make it easy to extend the already broad set of observables,
+which includes density, velocity, orientation, and
+dielectric profiles as well as PDFs. We have demonstrated its capabilities for water
+at lipid bilayers, in carbon nanotubes, between graphene sheets, and in a droplet in
+oil, including spatially resolved PDFs. MAICoS provides
+physically meaningful profiles and gives insight into the structural and dynamic
+behavior of molecules at interfaces. Its flexible interface allows users to perform 
+analyses with minimal input while providing sensible defaults for the
+customizable parameters (e.g., bin width or reference group), making MAICoS both
+user-friendly and adaptable. 
+
+By providing structured, well-documented output, MAICoS facilitates the
+reproducibility of results and supports adherence to the FAIR principles.
+In this spirit, we provide the full pipeline of this work, from the simulation setup
+through the analysis to the publication-ready figures, in an openly available paper
+repository\cite{stoossDataMAICoSToolkit2026}.
+
+A central contribution of MAICoS beyond the analysis modules themselves is its
+extensive test suite. Besides conventional unit tests, which verify individual code
+components, it comprises what we call \emph{physical unit tests}: every analysis
+module is checked against systems with analytically known results, such as the density
+profiles of regularly arranged molecules or the polarization density of single dipoles
+with prescribed orientation, whose volume integral has to equal their total dipole
+moment. These tests ensure
+that MAICoS reproduces the correct physics rather than merely producing numerically
+consistent output. Run continuously in the CI pipeline, they safeguard the
+reliability of all modules as the code base evolves.
+
+
+Besides all details of the user interface, the online
+documentation\cite{maicosdeveloperteamMAICoSMolecularAnalysis2026} provides further
+explanations and commented examples, including an example of how to write a new analysis
+class, and we encourage users to implement their own. A possible future extension along these lines is a
+position-resolved hydrogen-bond analysis, quantifying, e.g., the number and
+orientation of hydrogen bonds as a function of the distance to an interface. Users
+who consider their analysis relevant to the broader community are welcome to
+contribute it to MAICoS through pull requests, so that it benefits from the same
+testing and documentation infrastructure.
+
+Beyond MAICoS itself, we are building a broader ecosystem of packages within our
+\texttt{atomistic-lab} organization\cite{atomisticlabdevelopmentteamAtomisticlab2026}.
+Further analysis packages built on MAICoS, such as
+\texttt{spectrumkit}\cite{stoossSpectrumkit2026} for dielectric spectra and
+\texttt{scatterkit}\cite{fischerScatterkit2026} for small-angle X-ray scattering and
+structure factors, address observables beyond spatially resolved profiles. On the simulation-setup side,
+\texttt{solvate}\cite{fischerSolvate2026} complements these tools as a lightweight
+Python package, based on MDAnalysis, that builds initial configurations by filling
+rectangular, cylindrical, or spherical regions with solvent or solute molecules. Together, these packages aim to cover the full workflow from
+system preparation to the analysis of interfacial and confined systems.

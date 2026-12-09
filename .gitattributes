@@ -1,0 +1,3 @@
+*.lammpstrj filter=lfs diff=lfs merge=lfs -text
+*.trr filter=lfs diff=lfs merge=lfs -text
+*.xtc filter=lfs diff=lfs merge=lfs -text

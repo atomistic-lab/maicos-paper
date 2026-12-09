@@ -1,0 +1,101 @@
+; Membrane NEMD step 3: shear production at k = -37.5 kJ/mol/nm (NVT, 330 K, 1000 ns)
+; =============================================================================
+; Continues from eq.shear.cpt. Positions and velocities every 10 ps.
+
+; -----------------------------------------------------------------------------
+; RUN CONTROL
+; -----------------------------------------------------------------------------
+integrator               = md
+dt                       = 0.002        ; ps
+nsteps                   = 500000000    ; 1000 ns
+
+; -----------------------------------------------------------------------------
+; CONSTRAINTS
+; -----------------------------------------------------------------------------
+constraints              = h-bonds
+constraint-algorithm     = lincs
+
+; -----------------------------------------------------------------------------
+; CENTER OF MASS MOTION REMOVAL
+; -----------------------------------------------------------------------------
+comm_mode                = linear
+nstcomm                  = 100          ; steps
+comm_grps                = System
+
+; -----------------------------------------------------------------------------
+; OUTPUT CONTROL
+; -----------------------------------------------------------------------------
+nstxout                  = 5000         ; 10 ps
+nstvout                  = 5000         ; 10 ps
+nstfout                  = 0
+nstxout-compressed       = 0
+nstlog                   = 5000         ; 10 ps
+nstcalcenergy            = 100          ; steps
+nstenergy                = 500          ; 1 ps
+
+; -----------------------------------------------------------------------------
+; NEIGHBOR SEARCHING
+; -----------------------------------------------------------------------------
+cutoff-scheme            = verlet
+nstlist                  = 20
+pbc                      = xyz
+periodic-molecules       = no
+verlet-buffer-tolerance  = 0.005
+
+; -----------------------------------------------------------------------------
+; ELECTROSTATICS
+; -----------------------------------------------------------------------------
+coulombtype              = pme
+coulomb-modifier         = Potential-shift
+rcoulomb                 = 1.4          ; nm
+fourierspacing           = 0.12         ; nm
+pme_order                = 4
+ewald-rtol               = 1e-5
+ewald-geometry           = 3d
+
+; -----------------------------------------------------------------------------
+; VAN DER WAALS
+; -----------------------------------------------------------------------------
+vdw-type                 = Cut-off
+vdw-modifier             = Potential-shift
+rvdw                     = 1.4          ; nm
+DispCorr                 = no
+
+; -----------------------------------------------------------------------------
+; TEMPERATURE COUPLING
+; -----------------------------------------------------------------------------
+tcoupl                   = v-rescale
+tc_grps                  = SOL   bilayer1   bilayer2
+tau_t                    = 1.0    1.0    1.0 ; ps
+ref_t                    = 330    330    330 ; K
+
+; -----------------------------------------------------------------------------
+; PRESSURE COUPLING
+; -----------------------------------------------------------------------------
+pcoupl                   = no
+
+; -----------------------------------------------------------------------------
+; CONTINUATION
+; -----------------------------------------------------------------------------
+continuation             = yes
+gen_vel                  = no
+
+; -----------------------------------------------------------------------------
+; PULL CODE (SHEAR)
+; -----------------------------------------------------------------------------
+pull                       = yes
+pull-ngroups               = 2
+pull-ncoords               = 1
+pull-nstxout               = 0          ; the COM separation along x is not defined
+pull-nstfout               = 0          ; the force is constant
+pull-pbc-ref-prev-step-com = yes        ; required by grompp for groups spanning the box
+pull-group1-name           = bilayer1
+pull-group1-pbcatom        = 50
+pull-group2-name           = bilayer2
+pull-group2-pbcatom        = 14130
+pull-coord1-type           = constant-force
+pull-coord1-geometry       = direction-periodic
+pull-coord1-dim            = Y N N
+pull-coord1-vec            = 1 0 0
+pull-coord1-groups         = 1 2
+pull-coord1-k              = -37.5

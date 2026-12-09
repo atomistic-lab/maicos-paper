@@ -1,0 +1,21 @@
+{% if section == "atomtypes" %}
+[ atomtypes ]
+;name  at.num  mass      charge  ptype   c6            c12
+ C     6       12.01100   0.000  A       0             0
+{% elif section == "nonbond_params" %}
+[ nonbond_params ]
+; i  j   func   c6            c12
+  C  OW  1      0.0024751208  3.606306e-06    ; GROMOS 53A6
+{% elif section == "moleculetype" %}
+[ moleculetype ]
+; molname       nrexcl
+CNT             1
+
+[ atoms ]
+;   nr   type  resnr residue  atom   cgnr     charge       mass
+     1  C          1    CNT     C       1      0          12.01100
+
+[ position_restraints ]
+; ai   funct    fc
+   1     1     1000000    1000000    1000000 ; restrained to its reference position
+{% endif %}

@@ -1,0 +1,10 @@
+{% set mode = comm_mode | default("linear") %}
+; -----------------------------------------------------------------------------
+; CENTER OF MASS MOTION REMOVAL
+; -----------------------------------------------------------------------------
+comm_mode                = {{ mode }}
+{% if mode != "none" %}
+nstcomm                  = 100          ; steps
+comm_grps                = {{ comm_grps | default("System") }}
+{% endif %}
+

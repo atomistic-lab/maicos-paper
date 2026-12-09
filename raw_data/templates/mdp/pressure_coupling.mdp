@@ -1,0 +1,19 @@
+{% set type = pcoupltype | default("isotropic") %}
+; -----------------------------------------------------------------------------
+; PRESSURE COUPLING
+; -----------------------------------------------------------------------------
+{% if pressure | default(false) %}
+pcoupl                   = C-rescale
+pcoupltype               = {{ type }}
+tau_p                    = 5.0          ; ps
+{% if type == "semiisotropic" %}
+ref_p                    = 1.0     1.0    ; bar (xy, z)
+compressibility          = 4.5e-5  4.5e-5 ; bar^-1 (xy, z)
+{% else %}
+ref_p                    = 1.0          ; bar
+compressibility          = 4.5e-5       ; bar^-1
+{% endif %}
+{% else %}
+pcoupl                   = no
+{% endif %}
+

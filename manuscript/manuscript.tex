@@ -1,0 +1,146 @@
+\documentclass[aip,jcp,reprint]{revtex4-2} % chktex 8
+
+% Append the compiled supplementary material as PDF pages after the references
+% (e.g. for arXiv). Switch on here or build with `make appendsi`.
+\newif\ifappendsi
+% \appendsitrue
+\ifdefined\withsi \appendsitrue \fi
+
+\input{preamble}
+\ifappendsi
+  % The SI pages become part of this PDF, so references to the SI link to the
+  % page holding the label.
+  % Labels are read from si-labels.tex (the \newlabel lines of
+  % supplemental_info.aux, written by `make pdfs`), not with xr:
+  % arXiv deletes .aux files before compiling.
+  % supplemental_info.pdf is taken from this folder if present, else from ../si/.
+  \usepackage{pdfpages}
+  \makeatletter
+  % \newlabel{<label>}{{<number>}{S<page>}{<title>}{<anchor>}{<file>}}
+  % -> \r@si-<label> with anchor si.<page>, the page anchor set by \includepdf
+  \def\si@newlabel#1#2{\si@@newlabel{#1}#2{}{}{}{}{}\si@end}
+  \def\si@@newlabel#1#2#3#4#5#6#7\si@end{%
+    \expandafter\xdef\csname r@si-#1\endcsname{%
+      \unexpanded{{#2}{#3}{#4}}%
+      {\ifx\relax#5\relax\else si.\si@page#3SS\si@end\fi}{}}}
+  \def\si@page#1S#2S#3\si@end{#2}
+  \begingroup
+    \let\newlabel\si@newlabel
+    \InputIfFileExists{si-labels}{}{%
+      \PackageWarningNoLine{manuscript}{No si-labels.tex: references to the SI
+        are undefined. Run `make pdfs` first}}
+  \endgroup
+  \makeatother
+  \IfFileExists{supplemental_info.pdf}
+    {\def\sipdf{supplemental_info.pdf}}
+    {\def\sipdf{../si/supplemental_info.pdf}}
+\else
+  \externaldocument[si-]{../si/supplemental_info}
+\fi
+
+\begin{document}
+
+\title{\manuscripttitle}
+\input{authors}
+
+\begin{abstract}
+  We present MAICoS (Molecular Analysis for Interfacial and Confined Systems), an
+  open-source Python library for analyzing molecular simulations of interfacial and
+  confined systems. Built on MDAnalysis, MAICoS computes density, velocity, orientation,
+  and dielectric profiles in planar, cylindrical, and spherical geometry as well as
+  planar and cylindrical pair distribution functions. All analyses build on common
+  geometric base classes, which provide the coordinate transformation, the spatial
+  discretization, and statistical error estimates that can include the covariances
+  between observables.
+  New analyses inherit this infrastructure directly.
+  Physical unit tests against analytically known results safeguard all modules. Since
+  all geometries are treated within the same framework, interfacial quantities of
+  different systems become quantitatively comparable. Here, we demonstrate this for water at
+  a lipid bilayer, in carbon nanotubes, between graphene sheets, and for a water droplet in
+  hexane.
+  Consistently constructed Gibbs and dielectric dividing surfaces show that the axial
+  dielectric dividing surface in a carbon nanotube lies $2.0 \pm 0.1\,$Å outside the
+  Gibbs dividing surface, as at planar graphene, whereas at the lipid bilayer both
+  dielectric dividing surfaces lie inside it.
+  For the droplet, the Laplace compression of the water core yields an interfacial
+  tension of $49\,\mathrm{mN\,m^{-1}}$, close to the experimental value, and the
+  electrostatic interfacial potential of $-0.35\,$V agrees with that of the planar
+  water--hexane interface.
+  Spatially resolved pair distribution functions show how the hydrogen-bond network flattens at
+  graphene and how water in narrow nanotubes forms stacked rings and helical chains.
+  Besides presenting MAICoS itself, we show how the performed analyses can serve
+  as input for effective models relevant for coarse-graining and analytical
+  theories.
+\end{abstract}
+
+\date\today
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/methods}
+\input{sections/applications}
+\input{sections/conclusion}
+
+\section*{Supplementary Material}
+
+See the supplementary material for the accumulation of observable statistics and the
+error estimation in MAICoS, the derivation of the pair distribution functions, and the
+details of the molecular dynamics simulations.
+
+\input{sections/acknowledgments}
+
+\section*{Author Declarations}
+
+\subsection*{Conflict of Interest}
+
+The authors have no conflicts to disclose.
+
+\subsection*{Author Contributions}
+
+H.S.\ and P.L.\ contributed equally to this work.
+\textbf{Henrik Stooß}: Conceptualization (equal); Data curation (lead);
+Formal analysis (lead); Investigation (lead); Methodology (equal);
+Project administration (equal); Software (equal); Validation (equal);
+Visualization (lead); Writing -- original draft (equal);
+Writing -- review \& editing (equal).
+\textbf{Philip Loche}: Conceptualization (equal); Funding acquisition (supporting);
+Methodology (equal); Project administration (equal); Software (equal);
+Validation (equal); Writing -- original draft (equal);
+Writing -- review \& editing (equal).
+\textbf{Adyant Agrawal}: Methodology (supporting); Software (supporting);
+Validation (supporting); Writing -- review \& editing (equal).
+\textbf{Maximilian Becker}: Methodology (supporting); Software (supporting);
+Validation (supporting); Writing -- review \& editing (equal).
+\textbf{Kira Fischer}: Methodology (supporting); Software (supporting);
+Validation (supporting); Writing -- review \& editing (equal).
+\textbf{Simon Gravelle}: Methodology (supporting);
+Software (supporting); Validation (supporting);
+Writing -- review \& editing (equal).
+\textbf{Philipp Stärk}: Methodology (supporting); Software (supporting);
+Validation (supporting); Writing -- review \& editing (equal).
+\textbf{Alexander Schlaich}: Conceptualization (equal); Funding acquisition (lead);
+Methodology (equal); Project administration (equal); Software (equal);
+Supervision (lead); Validation (equal); Writing -- original draft (equal);
+Writing -- review \& editing (equal).
+
+\section*{Data Availability Statement}
+
+The data that support the findings of this study are openly available in
+Zenodo\cite{stoossDataMAICoSToolkit2026}.
+MAICoS is openly available for Linux, macOS, and Windows via PyPI or conda-forge. The source
+code is openly available at \url{https://github.com/atomistic-lab/maicos}.
+All data shown in this work were analyzed with MAICoS version 0.13.2.
+
+\bibliography{../references/references}
+
+\ifappendsi
+  \clearpage
+  % Anchor si.<n> on the n-th SI page (pdfpages' own `link` option misplaces
+  % its anchors by one page here)
+  \newcounter{sipage}
+  \includepdf[pages=-,pagecommand={\thispagestyle{empty}%
+    \stepcounter{sipage}\hypertarget{si.\arabic{sipage}}{}}]{\sipdf}
+\fi
+
+\end{document}

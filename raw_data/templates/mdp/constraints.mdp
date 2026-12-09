@@ -1,0 +1,10 @@
+; -----------------------------------------------------------------------------
+; CONSTRAINTS
+; -----------------------------------------------------------------------------
+{% if integrator | default("md") == "steep" %}
+constraints              = none         ; flexible water (-DFLEXIBLE) in the minimisation
+{% else %}
+constraints              = h-bonds
+constraint-algorithm     = lincs
+{% endif %}
+

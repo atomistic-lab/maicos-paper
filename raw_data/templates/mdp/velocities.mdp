@@ -1,0 +1,15 @@
+; -----------------------------------------------------------------------------
+{% if gen_vel | default(false) %}
+; VELOCITY GENERATION
+; -----------------------------------------------------------------------------
+continuation             = no
+gen_vel                  = yes
+gen_temp                 = {{ "%-12s" | format(T) }} ; K
+gen_seed                 = {{ gen_seed | default(-1) }}
+{% else %}
+; CONTINUATION
+; -----------------------------------------------------------------------------
+continuation             = yes
+gen_vel                  = no
+{% endif %}
+

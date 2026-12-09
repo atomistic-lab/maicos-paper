@@ -1,0 +1,34 @@
+{% set md = integrator | default("md") == "md" %}
+{% set trr = nstxout | default(0) %}
+{% set vel = nstvout | default(0) %}
+{% set xtc = nstxout_compressed | default(0) %}
+{% set log = nstlog | default(5000) %}
+{% set edr = nstenergy | default(5000) %}
+; -----------------------------------------------------------------------------
+; OUTPUT CONTROL
+; -----------------------------------------------------------------------------
+{% if md and trr %}
+nstxout                  = {{ "%-12s" | format(trr) }} ; {{ "%g" | format(trr * 0.002) }} ps
+{% else %}
+nstxout                  = {{ trr }}
+{% endif %}
+{% if md and vel %}
+nstvout                  = {{ "%-12s" | format(vel) }} ; {{ "%g" | format(vel * 0.002) }} ps
+{% else %}
+nstvout                  = {{ vel }}
+{% endif %}
+nstfout                  = 0
+{% if md and xtc %}
+nstxout-compressed       = {{ "%-12s" | format(xtc) }} ; {{ "%g" | format(xtc * 0.002) }} ps
+{% else %}
+nstxout-compressed       = {{ xtc }}
+{% endif %}
+{% if md %}
+nstlog                   = {{ "%-12s" | format(log) }} ; {{ "%g" | format(log * 0.002) }} ps
+nstcalcenergy            = 100          ; steps
+nstenergy                = {{ "%-12s" | format(edr) }} ; {{ "%g" | format(edr * 0.002) }} ps
+{% else %}
+nstlog                   = {{ log }}
+nstenergy                = {{ edr }}
+{% endif %}
+

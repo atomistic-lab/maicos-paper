@@ -1,0 +1,719 @@
+\documentclass[aip,jcp,reprint,onecolumn]{revtex4-2} % chktex 8
+
+% \SectionNumbersOn \AbstractOff
+
+\input{../manuscript/preamble}
+\externaldocument[main-]{../manuscript/manuscript}
+
+%%DEFINITIONS FOR SI
+
+\renewcommand{\thepage}{S\arabic{page}} \renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}} \renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+% \newcommand{\onlinecite}[1]{\hspace{-1 ex} \nocite{#1}\citenum{#1}}
+% \addto\captionsenglish{\renewcommand{\figurename}{Fig.}}
+
+\begin{document}
+
+\title{\manuscripttitle: Supplementary~Material}
+\input{../manuscript/authors}
+
+\maketitle
+
+\tableofcontents
+
+
+\section{Observable statistics and error estimation}\label{sec:observables}
+
+\subsection{Means and variances}
+For every observable $x$ that a module stores,
+\texttt{AnalysisBase} keeps running statistics: the number of samples $N$, the mean
+$\bar{x}$, and the sum of squared deviations from the mean, $Q_{xx} = \sum_k (x_k -
+\bar{x})^2$. Array observables, such as profiles, are treated element by element. Each
+frame is merged into these statistics with Welford's online
+algorithm\cite{welfordNoteMethodCalculating1962}, so no per-frame data are stored and memory usage
+does not grow with the length of the trajectory. Because the statistics are always up to
+date, intermediate results can be written during a run, and the state of an analysis can
+be saved to disk and resumed later.
+
+A single frame can also contribute several samples to one observable. For example, the
+temperature profile of \texttt{TemperaturePlanar} is a per-bin average over particles,
+each of which is one sample. In that case, the module also reports the number of samples
+and their variance within the frame, and the frame is merged as a sample set of its own.
+
+Two sets $A$ and $B$ of samples $x_k$ of an observable $x$, of sizes
+$N^A$ and $N^B$, are combined as\cite{chanAlgorithmsComputingSample1983}
+%
+\begin{equation}
+  \label{eq:moment_merge}
+  \begin{split}
+    N^{AB}      & = N^A + N^B, \qquad
+    \bar{x}^{AB} = \bar{x}^A + \frac{N^B}{N^{AB}}\,\delta_x,                \\
+    Q_{xy}^{AB} & = Q_{xy}^A + Q_{xy}^B + \frac{N^A N^B}{N^{AB}}\,\delta_x \delta_y,
+  \end{split}
+\end{equation}
+%
+where $\delta_x = \bar{x}^B - \bar{x}^A$ and the bar denotes the mean.
+The last line is written for the co-moment
+$Q_{xy}$ of two observables $x$ and $y$ sampled in the same frames,
+with $\delta_y = \bar{y}^B - \bar{y}^A$. For $y = x$, it reduces to the sum of
+squared deviations $Q_{xx}$. For a frame that contributes a single sample, $N^B = 1$ and
+$Q_{xx}^B = 0$, which recovers the usual Welford update. Bins that are empty in a given
+frame do not contribute. The standard error of the mean is $\sigma_{\bar{x}} =
+\sqrt{Q_{xx}}/N$, and means and standard errors are available to every module through
+the \texttt{means} and \texttt{sems} attributes
+of the corresponding observable.
+
+\subsection{Covariances and error propagation}
+Many results are not averages themselves, but functions $f(\bar{x}_1, \dots,
+\bar{x}_n)$ of several of them. Their standard error follows from linear error
+propagation,
+%
+\begin{equation}
+  \label{eq:error_propagation}
+  \sigma_f^2 = \sum_{i,j} \frac{\partial f}{\partial \bar{x}_i}
+  \frac{\partial f}{\partial \bar{x}_j} \operatorname{Cov}(\bar{x}_i, \bar{x}_j).
+\end{equation}
+%
+Keeping only the diagonal terms, $\operatorname{Cov}(\bar{x}_i, \bar{x}_i) =
+\sigma_{\bar{x}_i}^2$, assumes that the observables are independent. Observables
+computed from the same configurations, however, are generally correlated. A prominent
+example is the covariance $c_\alpha = \expval{m_\alpha M_\alpha} -
+\expval{m_\alpha}\expval{M_\alpha}$ that enters the dielectric profiles
+[\cref{main-eq:fluct_diss_par} of the main text], where all three averages are
+computed from the same charge distribution.
+
+Modules can therefore request covariances: the class attribute
+\texttt{\_compute\_covariance} lists the pairs of observables to track. For each pair, MAICoS accumulates the
+co-moment $Q_{xy} = \sum_k (x_k - \bar{x})(y_k - \bar{y})$, merged according to
+\cref{eq:moment_merge}, which gives $\operatorname{Cov}(\bar{x}, \bar{y}) = Q_{xy}/N^2$.
+A scalar can be paired with a profile, in which case the covariance is computed for
+every bin.
+Given the gradients of $f$, \texttt{propagate\_error} evaluates
+\cref{eq:error_propagation} with the full covariance. 
+For example, \texttt{DielectricCylinder} and \texttt{DielectricSphere} use this for the
+radial profiles $\varepsilon_r^{-1}(r)$, whose errors are otherwise overestimated. Covariances are only computed for the requested
+pairs, because the number of pairs grows quadratically with the number of observables.
+
+All of these estimates assume that the samples are statistically independent. MAICoS
+checks this assumption by estimating correlation times, as described in
+\cref{main-sec:design-principles} of the main text.
+
+\subsection{Error estimates of the applications}\label{sec:errors-applications}
+The errors of the profiles quoted in \cref{main-sec:application} of the main text are the
+standard errors of the mean per bin reported by MAICoS.
+Their calculation assumes independent frames and neglect the correlations between bins.
+They are shown as shaded bands in
+\cref{main-fig:water-lipid-membrane,main-fig:water-in-carbon-nanotube} of the main text,
+which also uses them for the uncertainties of \(P_2\) and \(\varepsilon_r^{-1}\) of the
+water droplet in \cref{main-fig:water-droplet-in-oil}.
+The interfacial potential \(\varphi\) and
+the radial dielectric dividing surface (DDS) \(R_r^\text{eff}\) of the droplet are propagated
+from the errors of the charge density and of \(\varepsilon_r^{-1}\), respectively, as if
+the bins were uncorrelated, and their errors are therefore only rough estimates.
+
+The errors of quantities that integrate a profile over many correlated bins, i.e., the DDSs
+and interfacial shifts of the lipid membrane and the carbon nanotube,
+are instead obtained by block analysis, as are those of the permittivity of the water in the center
+of the membrane slab (\(|z| < 3\,\text{Å}\)) and in the core of the nanotube
+(\(2\,\text{Å} < r < 12\,\text{Å}\)). The \(1\,\mu\mathrm{s}\) trajectory is divided into 20
+blocks of \(50\,\mathrm{ns}\), the profiles and the dividing surfaces are computed for each
+block with the same parameters as for the full trajectory, and the error is the standard
+deviation of the block values divided by \(\sqrt{20}\). The GDS is the same in every
+block, as the number of water molecules and the area or length of the box are fixed. The
+uncertainty of the bulk permittivity (\cref{sec:details-bulk}) is propagated separately
+and added in quadrature. It contributes \(0.06\,\text{Å}\) to \(\delta_\parallel\) of the
+membrane and \(0.10\,\text{Å}\) to \(\delta_z\) of the nanotube, and is negligible for
+\(\delta_\perp\) and \(\delta_r\). The errors of the bulk permittivity and compressibility
+are obtained from blocks as well, as given in \cref{sec:details-bulk}.
+
+
+\section{Derivation of pair distribution functions}\label{sec:pdf-derivation}
+
+\subsection{General derivation}
+Let us now derive the pair distribution functions defined in
+\cref{main-eq:rdfplanar,main-eq:rdfcylinder} of the main text, starting with the
+two-dimensional pair distribution function.
+
+Let us for each particle \(i\) with position \(\mathbf{x}_i\) define
+general curvilinear coordinates \(u, v, w\). Let the transformation
+\(\mathbf{f}_{\mathbf{x}_i}(u, v, w)\) to the Cartesian
+coordinates \(x, y, z\), where \(x, y, z\) are in the lab frame
+of reference, be
+
+\begin{equation}
+  \begin{aligned}
+    x &= f_{\mathbf{x}_i 1}(u, v, w) \\
+    y &= f_{\mathbf{x}_i 2}(u, v, w) \\
+    z &= f_{\mathbf{x}_i 3}(u, v, w)
+  \end{aligned}
+\end{equation}
+
+Let us denote the inverse transformation from Cartesian coordinates to
+\(u, v, w\) by
+
+\begin{equation}
+  \begin{aligned}
+    u &= u_{\mathbf{x}_i}(x, y, z) \\
+    v &= v_{\mathbf{x}_i}(x, y, z) \\
+    w &= w_{\mathbf{x}_i}(x, y, z)
+  \end{aligned}
+\end{equation}
+Let us further constrain our choice of coordinates such that
+
+\begin{equation}
+  \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial w}
+  \perp \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial u} \;\; \text{and}
+  \;\; \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial w} \perp
+  \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial v}
+\end{equation}
+Below, in order to derive the corresponding PDF, we will average out one of
+these coordinates, which we choose without loss of generality to be the 
+\(w\)-direction. 
+
+Now, the number density \(\rho_{B,i}\) around particle \(i\) at
+position \(\mathbf{f}_{\mathbf{x}_i}(u, v, w)\) is given by
+
+\begin{equation}
+  \rho_{B,i}(u, v, w) = \left \langle
+  \sum_j^{N_{B}} \delta(\mathbf{x}_j -
+  \mathbf{f}_{\mathbf{x}_i}(u, v, w)) \right \rangle
+\end{equation}
+where \(\mathbf{x}_j\) is the position of particle \(j\) in the lab
+frame of reference. The brackets \(\langle \cdot\rangle\) denote the
+ensemble average.
+
+Next, we would like to express the \(\delta\) function in terms of
+\(u, v, w\). The volume element in these coordinates is
+\(\mathrm{d}V = \left| J_{\mathbf{x}_i}(u, v, w) \right| \mathrm{d}u\, \mathrm{d}v\, \mathrm{d}w\), with the Jacobian
+determinant
+
+\begin{equation}
+  J_{\mathbf{x}_i}(u, v, w) = \left ( \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial u}
+  \times \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial v} \right ) \cdot
+  \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial w}.
+\end{equation}
+The absolute value is required because \(J_{\mathbf{x}_i}\) is negative for a
+left-handed ordering of the coordinates; for example, cylindrical coordinates
+ordered as \((r, z, \phi)\) give \(J = -r\).
+Since the \(\delta\) function has to integrate to one over any volume containing
+\(\mathbf{x}_j\), irrespective of the coordinates used, we have
+
+\begin{equation}
+  \delta(\mathbf{x}_j - \mathbf{f}_{\mathbf{x}_i}(u, v, w)) =
+  \frac{\delta(u - u_{\mathbf{x}_i}(\mathbf{x}_j))
+    \delta(v - v_{\mathbf{x}_i}(\mathbf{x}_j))
+  \delta(w - w_{\mathbf{x}_i}(\mathbf{x}_j))}
+  {\left| J_{\mathbf{x}_i}(u, v, w) \right|}
+\end{equation}
+Thus, the density of \(B\) particles in the coordinates
+\(u, v, w\) is given by
+
+\begin{equation}
+  \rho_{B,i}(u, v, w) = \left \langle
+  \frac{ \sum_j^{N_{B}} \delta(u - u_{\mathbf{x}_i}(\mathbf{x}_j))
+    \delta(v - v_{\mathbf{x}_i}(\mathbf{x}_j))
+  \delta(w - w_{\mathbf{x}_i}(\mathbf{x}_j))}
+  {\left| J_{\mathbf{x}_i}(u, v, w) \right|}
+  \right \rangle
+\end{equation}
+
+Next, we average over the whole range
+\([w_{\text{min}}, w_{\text{max}}]\) of \(w\), weighted by the arc length
+\(\lVert \partial \mathbf{f}_{\mathbf{x}_i} / \partial w \rVert \, \mathrm{d}w\):
+
+\begin{equation}
+  \rho_{B,i}(u, v) = \left \langle \frac{\int
+    \frac{ \sum_j^{N_{B}} \delta(u - u_{\mathbf{x}_i}(\mathbf{x}_j))
+      \delta(v - v_{\mathbf{x}_i}(\mathbf{x}_j))
+    \delta(w - w_{\mathbf{x}_i}(\mathbf{x}_j))}
+    {\left| J_{\mathbf{x}_i}(u, v, w) \right|}
+    \left \lVert \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial w}
+    \right \rVert \mathrm{d}w
+  }
+  {\int \left \lVert \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial
+  w} \right \rVert \mathrm{d}w }
+  \right \rangle
+\end{equation}
+
+Because \(\partial \mathbf{f}_{\mathbf{x}_i} / \partial w\) is orthogonal to both
+\(\partial \mathbf{f}_{\mathbf{x}_i} / \partial u\) and
+\(\partial \mathbf{f}_{\mathbf{x}_i} / \partial v\), it is parallel to their cross
+product, and therefore
+
+\begin{equation}
+  \left| J_{\mathbf{x}_i}(u, v, w) \right| =
+  \left \lVert \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial u} \times
+  \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial v} \right \rVert
+  \left \lVert \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial w} \right \rVert
+\end{equation}
+Thus, we arrive at
+
+\begin{equation}
+  \rho_{B,i}(u, v) = \left \langle
+  \frac{1}{\int \left \lVert \frac{\partial
+  \mathbf{f}_{\mathbf{x}_i}}{\partial w} \right \rVert \mathrm{d}w}
+  \frac{\sum_j^{N_{B}} \delta(u - u_{\mathbf{x}_i}(\mathbf{x}_j))
+  \delta(v - v_{\mathbf{x}_i}(\mathbf{x}_j))}
+  {\left \lVert \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial u} \times
+  \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial v} \right \rVert }
+  \right \rangle
+  \label{eq:exact_2d_rdf}
+\end{equation}
+
+For computational purposes, we discretize our equation for finite
+volumes \(\Delta V\). The two remaining coordinates $u$ and $v$ play different
+roles than $w$:
+\(u\) is the coordinate along which the distribution is binned, with
+bin width \(\Delta u\), whereas \(v\) only serves to discretize the \(\delta\)
+function in \(v\), with \(\Delta v\) the maximum deviation for which two particles
+are still considered to share the same \(v\). We therefore choose
+\(\Delta V_{\mathbf{x}_i}(u, v)\) such that our coordinates are within
+\([u - \frac{\Delta u}{2}, u + \frac{\Delta u}{2}]\) and
+\([v - \Delta v, v + \Delta v]\), i.e., the interval in \(v\) has a total
+width of \(2 \Delta v\). Then we discretize the equation by averaging over
+the volume \(\Delta V_{\mathbf{x}_i}\).
+
+\begin{equation}
+  \begin{split}
+    \rho_{B,i}(u, v) &= \left \langle
+    \frac{1}{\int_{u - \frac{\Delta u}{2}}^{u + \frac{\Delta u}{2}}
+      \int_{v - \Delta v}^{v + \Delta v} \int
+      \left| J_{\mathbf{x}_i}(u', v', w) \right| \mathrm{d}u'\, \mathrm{d}v'\, \mathrm{d}w}
+    \, \Delta N_{B,i}(u, v)
+    \right \rangle  \\
+    &= \left \langle
+    \frac{\Delta N_{B,i}(u, v)}{\Delta V_{\mathbf{x}_i}(u, v)}
+    \right \rangle,
+  \end{split}
+\end{equation}
+where \(\Delta N_{B,i}(u, v)\) is the number of \(B\) particles inside the volume
+\(\Delta V_{\mathbf{x}_i}(u, v)\).
+
+The density \(\rho_{B,i}(u, v)\) still refers to a single particle \(i\) and to an
+arbitrary value of \(v\). The pair distribution function is obtained by restricting
+the \(B\) particles to the surface \(v = v_i \equiv v_{\mathbf{x}_i}(\mathbf{x}_i)\)
+that contains particle \(i\) itself, and by averaging over all \(N_A\) particles
+\(i\) of group \(A\). With \cref{eq:exact_2d_rdf}, this yields the general pair
+distribution function
+%
+\begin{equation}
+  p(u) = \left \langle \frac{1}{N_A} \sum_i^{N_A}
+  \frac{1}{\int \left \lVert \frac{\partial
+  \mathbf{f}_{\mathbf{x}_i}}{\partial w} \right \rVert \mathrm{d}w}
+  \frac{\sum_j^{N_{B}} \delta(u - u_{\mathbf{x}_i}(\mathbf{x}_j))
+  \delta(v_i - v_{\mathbf{x}_i}(\mathbf{x}_j))}
+  {\left \lVert \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial u} \times
+  \frac{\partial \mathbf{f}_{\mathbf{x}_i}}{\partial v} \right \rVert }
+  \right \rangle,
+  \label{eq:general_pdf}
+\end{equation}
+%
+and, correspondingly, its discretized form
+%
+\begin{equation}
+  p(u) = \left \langle \frac{1}{N_A} \sum_i^{N_A}
+  \frac{\Delta N_{B,i}(u, v_i)}{\Delta V_{\mathbf{x}_i}(u, v_i)}
+  \right \rangle.
+\end{equation}
+
+\subsection{\texorpdfstring{\texttt{PDFPlanar}}{PDFPlanar} derivation}
+
+Let us introduce cylindrical coordinates \(r, z, \phi \) centered on each
+particle \(i\), i.e., \(u = r\), \(v = z\), and \(w = \phi\) in the
+notation above, with
+%
+\begin{equation}
+  \mathbf{f}_{\mathbf{x}_i}(r, z, \phi) = \mathbf{x}_i +
+  \begin{pmatrix}
+    r \cos \phi \\
+    r \sin \phi \\
+    z
+  \end{pmatrix}.
+\end{equation}
+%
+Here, \(z\) denotes the height relative to particle \(i\), such that
+\(r_{\mathbf{x}_i}(\mathbf{x}_j) = r_{ij}\) is the in-plane distance and
+\(z_{\mathbf{x}_i}(\mathbf{x}_j) = z_j - z_i = -z_{ij}\).
+The surface containing particle \(i\) is thus \(v_i = 0\), so that
+\(\delta(v_i - v_{\mathbf{x}_i}(\mathbf{x}_j)) = \delta(z_{ij})\). Furthermore, \(\lVert \partial \mathbf{f} / \partial r \times
+\partial \mathbf{f} / \partial z \rVert = 1\) and \(\int_0^{2\pi} \lVert \partial
+\mathbf{f} / \partial \phi \rVert \, \mathrm{d}\phi = 2 \pi r\). Inserting this into
+\cref{eq:general_pdf}, the two-dimensional pair distribution function is given by
+
+\begin{equation}
+  p_{\text{2D}}(r) = \left \langle \frac{1}{N_{A}} \sum_{i}^{N_{A}}
+  \frac{1}{2 \pi r}
+  \sum_{j}^{N_{B}} \delta(r - r_{ij}) \delta(z_{ij})
+  \right \rangle,
+\end{equation}
+which is \cref{main-eq:rdfplanar} of the main text.
+
+\subsection{\texorpdfstring{\texttt{PDFCylinder}}{PDFCylinder} derivation}
+
+Now we discuss the one-dimensional pair distribution functions \(p_{\text{1D}}(\phi)\)
+and \(p_{\text{1D}}(z)\), which restrict the distribution to particles that lie on the
+same cylinder and, in addition, on the same circle or line, respectively.
+The derivation closely follows the one leading to \cref{eq:general_pdf}, but
+only one coordinate is kept in this case, while
+the other two are both fixed to the values of particle \(i\) by \(\delta\) functions.
+Thus, in this case, the $w$ coordinate does not need to be averaged out.
+The derivation, however, follows the same steps.
+
+Let \(A\) and \(B\) lie in a cylindrical coordinate system \((r, z, \phi)\), whose
+axis coincides with the cylinder axis, i.e., \(\mathbf{f}(r, z, \phi) =
+(r \cos\phi, r \sin\phi, z)^{\mathsf{T}}\) is the same for all particles \(i\), with
+\(\left| J \right| = r\). The density of \(B\) particles at
+\(\mathbf{f}(r, z, \phi)\) then reads
+%
+\begin{equation}
+  \rho_{B}(r, z, \phi) = \left \langle \frac{1}{r}
+  \sum_j^{N_B} \delta(r - r_j) \delta(z - z_j) \delta(\phi - \phi_j)
+  \right \rangle.
+\end{equation}
+%
+For the angular pair distribution function, we evaluate this density on the circle
+through particle \(i\), i.e., at \(r = r_i\), \(z = z_i\), and \(\phi_i \pm \phi\) with
+\(\phi \in [0, \pi]\), and average over both signs. For a single particle \(i\), this
+gives
+%
+\begin{equation}
+  \rho_{B}(r, z, \phi |r_{i}, z_{i}, \phi_{i})  = \frac{1}{2 r_i} \sum_{j}^{N_{B}} \delta(\phi - |\phi_{ij}|) \delta(\Delta r_{ij})
+  \delta(z_{ij}),
+  \label{eq:pdfcyl1}
+\end{equation}
+%
+where \(\Delta r_{ij} = r_i - r_j\), \(z_{ij} = z_i - z_j\), and \(\phi_{ij} \in [-\pi, \pi]\)
+is the angular distance between particles \(i\) and \(j\). The factor \(\frac{1}{2}\)
+stems from the average over \(\pm\phi\), i.e., over the \(B\) particles on both sides of
+particle \(i\), and the factor \(1/r_i\) is the Jacobian, which converts the
+angular \(\delta\) function into one of arc length on the cylinder through particle
+\(i\). Since the density given in \cref{eq:pdfcyl1} depends on the radial position of
+particle \(i\), we average only over the \(N_A\) particles of \(A\) in a thin
+radial slice centered at \(r\) and replace
+\(r_i\) by the slice center \(r\). This yields
+%
+\begin{equation}
+  p_{\text{1D}}(\phi; r) = \left \langle \frac{1}{2 r N_{A}} \sum_{i}^{N_{A}}
+  \sum_{j}^{N_{B}} \delta(\phi - |\phi_{ij}|) \delta(\Delta r_{ij}) \delta(z_{ij})
+  \right \rangle.
+\end{equation}
+%
+Similarly, evaluating the density on the line through particle \(i\) parallel to the
+cylinder axis, i.e., at \(r = r_i\), \(\phi = \phi_i\), and \(z_i \pm z\), and averaging
+over the slice yields the axial pair distribution function
+%
+\begin{equation}
+  p_{\text{1D}}(z; r) = \left \langle \frac{1}{2 r N_{A}} \sum_{i}^{N_{A}}
+  \sum_{j}^{N_{B}} \delta(z - |z_{ij}|) \delta(\Delta r_{ij}) \delta(\phi_{ij})
+  \right \rangle,
+\end{equation}
+%
+as given in \cref{main-eq:rdfcylinder} of the main text.
+To discretize the angular pair distribution function for computational
+purposes, we consider a volume \(\Delta V_{z_i,r_i}(\phi)\), which is bounded by the
+surfaces \(S_{z_i - \Delta z}, S_{z_i + \Delta z}\), \(S_{r_i - \Delta r}, S_{r_i +
+\Delta r}\), and \(S_{\pm\phi - \frac{\Delta \phi}{2}}, S_{\pm\phi + \frac{\Delta
+\phi}{2}}\). Its volume, \(2 \cdot r_i \Delta\phi \cdot 2\Delta r \cdot 2\Delta z\), is
+evaluated with the slice center \(r\) in place of \(r_i\), as above. Therefore,
+%
+\begin{equation}
+  p_{\text{1D}}(\phi; r) = \left \langle
+  \frac{1}{N_{A}} \sum_i^{N_{A}}
+  \frac{\Delta N_{B,i}(\phi)}{\Delta V_{z_i,r_i}(\phi)}
+  \right \rangle,
+\end{equation}
+%
+where \(\Delta N_{B,i}(\phi)\) is the number of \(B\) particles inside
+\(\Delta V_{z_i,r_i}(\phi)\).
+Similarly, the axial pair distribution function is
+%
+\begin{equation}
+  p_{\text{1D}}(z; r) = \left \langle
+  \frac{1}{N_{A}} \sum_i^{N_{A}}
+  \frac{\Delta N_{B,i}(z)}{\Delta V_{\phi_i,r_i}(z)}
+  \right \rangle,
+\end{equation}
+with \(\Delta N_{B,i}(z)\) the number of \(B\) particles inside
+\(\Delta V_{\phi_i,r_i}(z)\).
+
+\section{Details of the molecular dynamics simulations}\label{sec:details-md}
+
+All simulations were run with GROMACS 2025.2 \cite{abrahamGROMACSHighPerformance2015}
+and all simulation input files are provided in the public repository\cite{stoossDataMAICoSToolkit2026}.
+For each system, the notebook \texttt{raw\_data/\textit{system}/run.ipynb} of
+the data repository builds the system, generates the inputs,
+runs all steps, and analyzes the equilibration and calibration runs; it
+also produces the calibration figures below. \Cref{sec:details-common} gives the parameters common
+to all simulations; the following subsections describe how each system was set up and simulated.
+Unless stated otherwise, the uncertainties given in this section are standard errors
+from ten block averages; the block analysis of the CNT production runs is described in
+\cref{sec:errors-applications}.
+
+\subsection{Common parameters}\label{sec:details-common}
+
+\begin{itemize}
+  \sloppy % long quantities, e.g. the C6 value, cannot be hyphenated
+  \item \textbf{Water:} SPC/E \cite{berendsenMissingTermEffective1987}, kept rigid with SETTLE
+    \cite{miyamotoSETTLEAnalyticalVersion1992}; oxygen Lennard--Jones parameters
+    \(C_6 = 2.6173456 \times 10^{-3}\,\mathrm{kJ\,mol^{-1}\,nm^{6}}\) and
+    \(C_{12} = 2.634129 \times 10^{-6}\,\mathrm{kJ\,mol^{-1}\,nm^{12}}\) (\(\sigma = 0.3166\,\mathrm{nm}\),
+    \(\varepsilon = 0.6502\,\mathrm{kJ\,mol^{-1}}\)). Unless given explicitly, the Lennard--Jones
+    parameters between different atom types are the geometric means of \(C_6\) and \(C_{12}\).
+  \item \textbf{Integration:} leap-frog with a time step of \(2\,\mathrm{fs}\); bonds to hydrogen
+    atoms constrained with LINCS \cite{hessLINCSLinearConstraint1997}.
+  \item \textbf{Interactions:} periodic boundary conditions in all directions, unless stated
+    otherwise. Lennard--Jones
+    interactions cut off at \(1.4\,\mathrm{nm}\) and shifted to zero there, without dispersion
+    correction. Electrostatics with smooth particle mesh Ewald (PME)
+    \cite{essmannSmoothParticleMesh1995}: real-space cutoff \(1.4\,\mathrm{nm}\) with potential
+    shift, relative tolerance \(10^{-5}\), grid spacing \(0.12\,\mathrm{nm}\), fourth-order
+    interpolation. Verlet buffer tolerance \(0.005\,\mathrm{kJ\,mol^{-1}\,ps^{-1}}\) per atom.
+  \item \textbf{Temperature and pressure:} v-rescale thermostat
+    \cite{bussiCanonicalSamplingVelocity2007} with \(\tau_T = 1\,\mathrm{ps}\). At constant pressure,
+    stochastic cell rescaling \cite{bernettiPressureControlUsing2020} at \(1\,\mathrm{bar}\) with
+    \(\tau_p = 5\,\mathrm{ps}\) and a compressibility of \(4.5 \times 10^{-5}\,\mathrm{bar^{-1}}\).
+    Unless stated otherwise, one thermostat acts on the whole system, the pressure coupling is
+    isotropic, and the center-of-mass motion of the whole system is removed every 100 steps.
+    A run \enquote{with new velocities} starts with velocities drawn from the
+    Maxwell--Boltzmann distribution at the target temperature instead of those of the
+    preceding run.
+  \item \textbf{Energy minimization:} steepest descent with flexible water to a maximum force below
+    \(100\,\mathrm{kJ\,mol^{-1}\,nm^{-1}}\).
+\end{itemize}
+
+\subsection{Bulk water}\label{sec:details-bulk}
+
+\noindent A total of 2500 SPC/E water molecules were placed at random in a cubic box at a density of
+\(1\,\mathrm{g\,cm^{-3}}\) and simulated at \(300\) and at \(330\,\mathrm{K}\). After energy
+minimization, velocities were drawn at the target temperature, and the system was equilibrated for
+\(100\,\mathrm{ps}\) at constant volume and for \(10\,\mathrm{ns}\) at \(1\,\mathrm{bar}\). The mean
+densities from \(1\,\mathrm{ns}\) on, \(0.9947 \pm 0.0001\,\mathrm{g\,cm^{-3}}\) at \(300\,\mathrm{K}\)
+and \(0.9766 \pm 0.0002\,\mathrm{g\,cm^{-3}}\) at \(330\,\mathrm{K}\), set the size of the production box:
+a cube of side \(4.22\,\mathrm{nm}\) (\(4.25\,\mathrm{nm}\) at \(330\,\mathrm{K}\)), starting from
+the \(NpT\) frame with the closest volume. After \(1\,\mathrm{ns}\) at constant volume with new
+velocities, the \(NVT\) production ran for \(100\,\mathrm{ns}\), with positions written every
+\(1\,\mathrm{ps}\); its mean pressure is \(1.8 \pm 0.7\,\mathrm{bar}\) (\(1.7 \pm 0.6\,\mathrm{bar}\) at
+\(330\,\mathrm{K}\)). The static permittivity from the fluctuations of the total dipole moment
+\(\mathbf{M}\) of the production, \(\varepsilon = 1 + (\langle \mathbf{M}^2 \rangle -
+\langle \mathbf{M} \rangle^2)/(3\varepsilon_0 V k_\mathrm{B} T)\) for the tinfoil boundary
+conditions employed in the PME solver, is \(71.2 \pm 0.5\) at \(300\,\mathrm{K}\) and \(63.4 \pm 0.4\) at
+\(330\,\mathrm{K}\) (errors from 10 blocks of \(10\,\mathrm{ns}\)).
+The isothermal compressibility
+from the volume fluctuations of the \(NpT\) equilibration at \(300\,\mathrm{K}\) (from
+\(1\,\mathrm{ns}\) on; stochastic cell rescaling samples the \(NpT\) ensemble),
+\(\kappa_T = \langle \delta V^2 \rangle / (k_\mathrm{B} T \langle V \rangle)\), is
+\((5.2 \pm 0.2) \times 10^{-5}\,\mathrm{bar^{-1}}\) (errors from 9 blocks of \(1\,\mathrm{ns}\)).
+With the molecular mass \(18.0154\,\mathrm{u}\) of SPC/E water, the densities correspond to
+the number densities \(0.03325\,\text{Å}^{-3}\) at \(300\,\mathrm{K}\) and
+\(0.03264\,\text{Å}^{-3}\) at \(330\,\mathrm{K}\). The number density and permittivity at
+\(300\,\mathrm{K}\) serve as the bulk references \(\rho^\text{(bulk)}\) and
+\(\varepsilon^\text{(bulk)}\) for the confined systems at \(300\,\mathrm{K}\), and those at
+\(330\,\mathrm{K}\) for the lipid membrane.
+
+\subsection{Water and DPPC membrane}\label{sec:details-membrane}
+
+\noindent DPPC discussed in \cref{main-sec:application-planar} of the main text is described with the
+Berger force field \cite{tielemanMolecularDynamicsStudy1998, bergerMolecularDynamicsSimulations1997,
+lindahlMesoscopicUndulationsThickness2000}, including its explicit lipid--water Lennard--Jones pairs;
+since the united-atom lipid has no hydrogen atoms, the constraints of bonds to hydrogen
+atoms (\cref{sec:details-common}) do not apply, and all its bonds are flexible.
+The lipids and the
+water are coupled to separate thermostats, and the pressure coupling is semi-isotropic (\(xy\) and
+\(z\)).
+
+The bilayer was built from a single lipid: 64 lipids per leaflet on a square grid with
+\(0.70\,\mathrm{nm^2}\) per lipid, each rotated at random about the bilayer normal, the lower leaflet
+rotated by \(180^\circ\) about the \(x\)-axis and shifted by half a grid spacing. A total of 2560 water molecules (20 per lipid) were inserted at
+random in the water slab, giving a box of \(6.69 \times 6.69 \times 7.07\,\mathrm{nm^3}\). After
+energy minimization, velocities were drawn at \(350\,\mathrm{K}\), and the bilayer was melted for
+\(20\,\mathrm{ns}\) at \(350\,\mathrm{K}\) and \(1\,\mathrm{bar}\), then equilibrated for
+\(100\,\mathrm{ns}\) at \(330\,\mathrm{K}\) and \(1\,\mathrm{bar}\). The mean box size of this equilibration
+from \(20\,\mathrm{ns}\) on, \(6.18 \times 6.18 \times 6.05\,\mathrm{nm^3}\) (area per lipid
+\(0.597 \pm 0.002\,\mathrm{nm^2}\)), is used for the equilibrium MD (EMD) simulation, which starts from the frame
+closest to it. After \(1\,\mathrm{ns}\) at constant volume with new velocities, the EMD production
+ran for \(1\,\mu\mathrm{s}\) at \(330\,\mathrm{K}\), with positions written every \(1\,\mathrm{ps}\).
+
+For the nonequilibrium MD (NEMD) simulations, the starting structure of the EMD simulation was doubled along \(z\): two
+bilayers (256 DPPC) and 5120 water molecules in a box of
+\(6.18 \times 6.18 \times 12.11\,\mathrm{nm^3}\). The water and each bilayer are coupled to
+separate thermostats. After \(1\,\mathrm{ns}\) at constant volume and \(330\,\mathrm{K}\) with new
+velocities, equal and opposite constant forces \(\pm F\) along \(x\) act on the centers of mass of the
+two bilayers (GROMACS pull code). The force \(F\) was chosen to yield a relative velocity of the bilayers of
+\(2\,\mathrm{m\,s^{-1}}\) (\cref{fig:calibration-membrane}): runs of \(100\,\mathrm{ns}\) at
+\(F = 28\), 35, and \(42\,\mathrm{kJ\,mol^{-1}\,nm^{-1}}\) (following a previous
+\(1\,\mathrm{ns}\) equilibration at \(35\,\mathrm{kJ\,mol^{-1}\,nm^{-1}}\))
+give the mean relative velocity from
+\(10\,\mathrm{ns}\) on, after its initial rise (errors from block averaging).
+A weighted linear regression through the origin reveals the linear
+response of the system and \(F = 37.5 \pm 0.9\,\mathrm{kJ\,mol^{-1}\,nm^{-1}}\)
+for the desired relative shear velocity.
+At that force, \(20\,\mathrm{ns}\) of shear equilibration precede the
+\(1\,\mu\mathrm{s}\) NEMD production, in which positions and velocities are
+written every \(10\,\mathrm{ps}\).
+
+\begin{figure}[htb]
+  \centering
+  \IfFileExists{../raw_data/water-lipid-membrane/calibration/force.pdf}{%
+    \includegraphics[width=0.45\textwidth]{../raw_data/water-lipid-membrane/calibration/force.pdf}}{%
+    \fbox{\parbox[b][0.31\textwidth][c]{0.43\textwidth}{\centering membrane calibration pending}}}
+  \caption{\label{fig:calibration-membrane} Shear force of the membrane NEMD simulations: relative
+    velocity of the two bilayers against the force \(F\) on each bilayer, linear fit through the origin
+    (solid line), with the target velocity shown as a dotted line, and the resulting force as a dashed line.}
+\end{figure}
+
+\subsection{Water in a carbon nanotube}\label{sec:details-cnt}
+
+\noindent The \((40,40)\) armchair carbon nanotube discussed in
+\cref{main-sec:application-cylinder} of the main text is assigned a C--C
+bond length of \(0.142\,\mathrm{nm}\) (radius of the carbon centers
+\(R = 2.712\,\mathrm{nm}\)). 21 unit cells (3360 carbon atoms) are arranged
+along \(z\) with periodicity along the box height of \(5.16\,\mathrm{nm}\).
+The other dimensions are chosen such that the CNT is centered in a square box of
+side \(2(R + 1\,\mathrm{nm}) = 7.42\,\mathrm{nm}\).
+\(N\) water molecules were inserted at random inside the tube, with their
+oxygens closer than \(R - 0.15\,\mathrm{nm}\) to the axis. The carbon atoms are uncharged, do not
+interact with each other, and are held at their initial positions by harmonic restraints
+(\(10^{6}\,\mathrm{kJ\,mol^{-1}\,nm^{-2}}\)); with the water oxygens they interact via the 
+GROMOS53A6 parameters \cite{oostenbrinkBiomolecularForceField2004} (\(\sigma = 0.3367\,\mathrm{nm}\),
+\(\varepsilon = 0.4247\,\mathrm{kJ\,mol^{-1}}\)). No center-of-mass motion is removed (the
+restrained tube takes up the momentum of the water), and the water and the carbon atoms are coupled
+to separate thermostats. All runs are at \(300\,\mathrm{K}\) and constant volume.
+
+The number of water molecules was chosen such that the water in the core of the tube has the bulk density
+(\cref{fig:calibration-cnt}, left). Three systems with \(N = 3375\), 3405, and 3435, around an
+initial guess from the bulk density inside the tube without a \(0.2\,\mathrm{nm}\) layer next to the
+carbon atoms, were minimized, equilibrated for \(1\,\mathrm{ns}\) with velocities drawn at
+\(300\,\mathrm{K}\), and run for \(10\,\mathrm{ns}\). The mean water density in the core,
+\(r < R - 1.2\,\mathrm{nm}\), from \(1\,\mathrm{ns}\) on, grows linearly with \(N\), by
+\(2.77 \times 10^{-4}\,\mathrm{g\,cm^{-3}}\) per molecule, and reaches the bulk density at \(N = 3415.4\). The
+EMD system with \(N = 3415\) was set up in the same way: energy minimization, \(1\,\mathrm{ns}\) with
+new velocities, and a production of \(1\,\mu\mathrm{s}\) with positions written every
+\(1\,\mathrm{ps}\). Its core density is \(0.99456 \pm 0.00002\,\mathrm{g\,cm^{-3}}\).
+
+In the NEMD simulations, a constant acceleration \(a\) along the nanotube axis acts on all water atoms; all runs
+continue from the \(1\,\mathrm{ns}\) equilibration of the EMD system. The acceleration \(a\) was chosen to yield a
+flow velocity \(v\) (center-of-mass velocity of the water) of \(10\,\mathrm{m\,s^{-1}}\), in the
+linear-response regime (\cref{fig:calibration-cnt}, right). Linear response predicts
+\(v = M D a / (k_\mathrm{B} T)\), with the mass \(M\) of the water and the diffusion coefficient
+\(D\) of its center of mass along the axis in the EMD production. A fit of its mean-square
+displacement up to \(5\,\mathrm{ns}\) with \(2D[t - \tau(1 - e^{-t/\tau})]\) gives
+\(D = 0.625 \pm 0.045\,\text{\AA}^2\,\mathrm{ps^{-1}}\) and a velocity relaxation time
+\(\tau = 166 \pm 50\,\mathrm{ps}\), in agreement with \(M D / (k_\mathrm{B} T) = 154\,\mathrm{ps}\).
+Runs of \(20\,\mathrm{ns}\) at seven accelerations from \(1.75 \times 10^{-5}\) to
+\(1.12 \times 10^{-3}\,\mathrm{nm\,ps^{-2}}\), with velocities written every \(1\,\mathrm{ps}\) and
+\(v\) taken from \(1\,\mathrm{ns}\) on, agree with linear response within the \(7\,\%\) uncertainty of
+\(D\) up to \(21\,\mathrm{m\,s^{-1}}\); at 47, 145, and \(433\,\mathrm{m\,s^{-1}}\), \(v/a\) exceeds it by
+10, 67, and \(150\,\%\). A linear fit to the runs at \(3.5 \times 10^{-5}\), \(7 \times 10^{-5}\), and
+\(1.4 \times 10^{-4}\,\mathrm{nm\,ps^{-2}}\) gives \(a = 6.5 \times 10^{-5}\,\mathrm{nm\,ps^{-2}}\) for
+\(10\,\mathrm{m\,s^{-1}}\). At this acceleration, \(5\,\mathrm{ns}\) of flow equilibration
+(\(v = 10.35 \pm 0.99\,\mathrm{m\,s^{-1}}\)) precede the \(1\,\mu\mathrm{s}\) NEMD production
+(\(v = 9.57 \pm 0.10\,\mathrm{m\,s^{-1}}\)), in which positions and velocities are written every
+\(10\,\mathrm{ps}\).
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.45\textwidth]{../raw_data/water-in-carbon-nanotube/calibration/water_number.pdf}\hfill
+  \includegraphics[width=0.45\textwidth]{../raw_data/water-in-carbon-nanotube/calibration/acceleration.pdf}
+  \caption{\label{fig:calibration-cnt} \((40,40)\) nanotube. Left: water number, with the mean water
+    density in the core of the tube $\rho_\text{core}$ against the number of water molecules \(N\) (error bars smaller
+    than the symbols), The solid line shows the linear fit, the bulk density is
+    denoted by the dotted horizontal line, and the resulting \(N\) by the vertical dashed line.
+    Right: Water flow velocity against the acceleration. The linear
+    response prediction from the EMD production runs is shown by the dashed line,
+    the target flow velocity by the horizontal dotted line, and the chosen acceleration
+    as vertical dashed line.}
+\end{figure}
+
+\subsection{Water droplet in oil}\label{sec:details-droplet}
+
+\noindent \Cref{main-sec:application-sphere} of the main text introduces \(n\)-hexane, described
+via OPLS-AA \cite{jorgensenDevelopmentTestingOPLS1996} (atom and bond types of the GROMACS OPLS-AA
+files), with the OPLS combination rule (geometric means of \(\sigma\) and \(\varepsilon\); the SPC/E
+\(\sigma\) and \(\varepsilon\) are converted from \(C_6\) and \(C_{12}\)) and 1--4 interactions scaled
+by 0.5. All runs are at \(300\,\mathrm{K}\).
+
+The droplet contains 2176 water molecules, corresponding to the bulk density in a sphere of radius
+\(2.5\,\mathrm{nm}\): they were cut as a sphere from water inserted at random in a cube and placed in
+the middle of a cubic box of side \(10.52\,\mathrm{nm}\). A total of 4278 hexane molecules,
+corresponding to the experimental density
+of \(0.655\,\mathrm{g\,cm^{-3}}\) (\(25\,^\circ\mathrm{C}\)) in a \((10\,\mathrm{nm})^3\) box without the
+sphere, were inserted at random around it, at 85\,\% of that density in the larger box and with no
+atom closer than \(2.6\,\mathrm{nm}\) to the center. After energy minimization, velocities were drawn
+at \(300\,\mathrm{K}\), and the system was equilibrated for \(1\,\mathrm{ns}\) at constant volume and
+for \(10\,\mathrm{ns}\) at \(1\,\mathrm{bar}\). The mean density from \(2\,\mathrm{ns}\) on,
+\(0.6595 \pm 0.0001\,\mathrm{g\,cm^{-3}}\), sets the size of the production box, a cube of side
+\(10.09\,\mathrm{nm}\), starting from the \(NpT\) frame with the closest volume. After
+\(1\,\mathrm{ns}\) at constant volume with new velocities, the \(NVT\) production ran for
+\(1\,\mu\mathrm{s}\), with positions written every \(1\,\mathrm{ps}\).
+
+\subsection{Water between graphene sheets}\label{sec:details-graphene}
+
+\noindent The graphene slab system discussed in
+\cref{main-sec:application-pdf-planar} of the main text consists of two graphene
+sheets of 720 carbon atoms each (\(4.43 \times 4.26\,\mathrm{nm^2}\)),
+which were placed with their carbon planes
+\(3.4\,\mathrm{nm}\) apart, at \(z = 0.1\) and \(3.5\,\mathrm{nm}\) in a box of height
+\(3.6\,\mathrm{nm}\). \(N\) water molecules were inserted at random between them, with their
+centers more than \(0.25\,\mathrm{nm}\) from the carbon planes. The carbon atoms are frozen and uncharged and interact
+only with the water oxygens, with \(\sigma = 0.3367\,\mathrm{nm}\) and
+\(\varepsilon = 0.391\,\mathrm{kJ\,mol^{-1}}\), determined in
+Ref.~\citenum{carlsonModelingWaterInteractions2024} for a graphene--water contact angle of
+\(80^\circ\), converted to the \(1.4\,\mathrm{nm}\) cutoff with their Eq.~4. The box is periodic only
+in \(x\) and \(y\) and bounded by two walls without interactions at \(z = 0\) and \(3.6\,\mathrm{nm}\);
+the reciprocal interactions computed in a box three times as high with the slab correction
+\cite{yehEwaldSummationSystems1999}. Only the center-of-mass motion of the water is removed. All
+runs are at \(300\,\mathrm{K}\) and constant volume.
+
+The number of water molecules was chosen such that the water in the center of the slab has the bulk density
+(\cref{fig:calibration-graphene}). Three systems with \(N = 1862\), 1882, and 1902, around an
+initial guess from the bulk density in the space between the carbon planes without a
+\(0.2\,\mathrm{nm}\) layer next to each, were minimized, equilibrated for \(1\,\mathrm{ns}\) with
+velocities drawn at \(300\,\mathrm{K}\), and run for \(10\,\mathrm{ns}\). The mean water density in
+the central \(1\,\mathrm{nm}\) of the slab (farther than \(1.2\,\mathrm{nm}\) from both carbon planes),
+from \(1\,\mathrm{ns}\) on, grows linearly with \(N\), by \(5.09 \times 10^{-4}\,\mathrm{g\,cm^{-3}}\) per molecule,
+and reaches the bulk density at \(N = 1883.2\). The production system with \(N = 1883\) was set
+up in the same way: energy minimization, \(1\,\mathrm{ns}\) with new velocities, and a production of
+\(100\,\mathrm{ns}\) with positions written every \(1\,\mathrm{ps}\). Its center density is
+\(0.99445 \pm 0.00005\,\mathrm{g\,cm^{-3}}\).
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.45\textwidth]{../raw_data/water-in-graphene-sheets/calibration/water_number.pdf}
+  \caption{\label{fig:calibration-graphene} Water number between the graphene sheets: mean water
+    density $\rho_\text{centre}$ in the central \(1\,\mathrm{nm}\) of the slab against the number of water molecules \(N\).
+    Error bars are smaller than the symbols. The solid line shows the linear
+    fit, bulk density is indicated as dotted horizontal line, and the resulting
+    \(N\) by the dashed vertical line.}
+\end{figure}
+
+\subsection{Water in small carbon nanotubes}\label{sec:details-cnt-pdf}
+
+\Cref{main-sec:application-pdf-cylinder} introduces three armchair
+nanotubes, \((7,7)\), \((10,10)\), and \((20,20)\), with \(R = 0.475\), \(0.678\), and
+\(1.356\,\mathrm{nm}\), each 62 unit cells long (\(15.25\,\mathrm{nm}\); 1736, 2480, and 4960 carbon
+atoms) and oriented along \(z\) in square boxes of side length \(2(R + 1\,\mathrm{nm})\), but at least
+\(3\,\mathrm{nm}\), corresponding to \(3.00\), \(3.36\), and \(4.71\,\mathrm{nm}\).
+They contain 161, 421, and 2141 water molecules, inserted at random
+inside the tubes with their oxygens closer than \(R - 0.15\,\mathrm{nm}\) to the axis. The carbon
+atoms, the interactions, and the thermostats are as for the \((40,40)\) tube
+(\cref{sec:details-cnt}), i.e.\ uncharged, restrained carbon atoms with GROMOS 53A6 carbon--oxygen
+parameters, no center-of-mass motion removal, and separate thermostats for water and carbon atoms.
+All runs are at \(300\,\mathrm{K}\) and constant volume. After energy minimization and
+\(1\,\mathrm{ns}\) with velocities drawn at \(300\,\mathrm{K}\), each production ran for
+\(1\,\mu\mathrm{s}\), with positions written every \(10\,\mathrm{ps}\). \Cref{fig:snapshot-cnt-r7}
+shows the water in the \((7,7)\) tube at the end of its production run.
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=\textwidth]{../analysis/snapshots/water-in-carbon-nanotube-pdf-r7.jpg}
+  \caption{\label{fig:snapshot-cnt-r7} Water in the \((7,7)\) nanotube (\(R = 0.475\,\mathrm{nm}\))
+    after \(1\,\mu\mathrm{s}\), viewed perpendicular to the tube axis, with the carbon atoms not
+    shown. The \(15.25\,\mathrm{nm}\)-long box is split into three consecutive parts (top to
+    bottom), each showing the molecules whose oxygen lies in that part. The molecules form a
+    helical chain around the tube axis.}
+\end{figure}
+
+\bibliography{../references/references}
+
+\end{document}

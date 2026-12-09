@@ -1,0 +1,681 @@
+\section{Applications}\label{sec:application}
+
+We now apply the MAICoS modules to several systems to demonstrate their capabilities.
+In \crefrange{sec:application-planar}{sec:application-sphere}, we investigate
+three confined aqueous systems of different geometries with the
+corresponding spatially resolved analyses.
+Specifically, we consider mass density, orientation, and dielectric profiles of water
+confined between planar lipid bilayers, in a cylindrical carbon nanotube, and in a
+spherical droplet in oil; velocity profiles for the sheared bilayer and the nanotube
+flow; and charge density and electrostatic potential profiles for the droplet. In
+\cref{sec:application-pdf-planar,sec:application-pdf-cylinder}, we then
+calculate planar and cylindrical PDFs for water between planar graphene sheets
+and in cylindrical carbon nanotubes.
+
+\subsection{Planar lipid bilayers}\label{sec:application-planar}
+\begin{figure*}
+  \includegraphics{figures/water-lipid-membrane}
+  \caption{\label{fig:water-lipid-membrane}
+    (a)~Snapshot of the equilibrium simulation of a single hydrated DPPC
+    bilayer, with the membrane normal \(z\) along the horizontal. Water is shown as
+    spheres (O red, H white), DPPC as gray sticks, with the headgroup atoms as spheres
+    (N blue, P tan, O red, C gray).
+    (b)~Mass density
+    profiles \(\rho_m\) of DPPC and water as a function of \(z\); the dotted horizontal
+    line marks the bulk density of SPC/E water at \(330\,\mathrm{K}\). The black line
+    shows the velocity profile \(v_x\) of water (right axis) obtained from separate
+    nonequilibrium simulations of a doubled system, in which two bilayers are sheared
+    against each other, averaged over both water slabs in \(2\,\text{Å}\) wide bins.
+    The dashed horizontal lines mark the nominal bilayer velocities of
+    \(\pm 1\,\mathrm{m\,s^{-1}}\), i.e., half their relative velocity.
+    All other profiles are obtained from the single-bilayer system shown in (a) and
+    use bins of width \(0.25\,\text{Å}\).
+    (c)~Orientational order parameter \(P_2\) of the water dipole with
+    respect to the \(z\)-axis. The dotted horizontal line marks the isotropic value.
+    (d)~Parallel dielectric profiles \(\varepsilon_\parallel\) of DPPC and
+    water. (e)~Inverse perpendicular dielectric profiles
+    \(\varepsilon^{-1}_\perp\) of DPPC and water. The dotted horizontal lines in
+    (d) and (e) mark the bulk values \(63.4\) and \(1/63.4\) of SPC/E water at
+    \(330\,\mathrm{K}\) (\cref{si-sec:details-bulk} of the supplementary material).
+    In (b)--(e), water is shown as solid blue and DPPC as dashed red lines, and each
+    panel shows the dividing surface for its corresponding profiles: the dotted vertical
+    lines in panels (b) and (c) mark the Gibbs dividing surface (GDS) of the
+    water slab, while the dashed lines in panels (d) and (e) mark the
+    parallel and perpendicular dielectric dividing surfaces (DDSs), respectively.
+    The shaded bands show the standard errors of the mean per bin
+    (\cref{si-sec:errors-applications}); where they are not visible, they are smaller
+    than the line width.}
+
+\end{figure*}
+
+\noindent In recent years, MAICoS has been used to analyze several planar
+systems containing water and other small molecules at a variety of
+interfaces\cite{schlaichWaterDielectricEffects2016, wolde-kidanInterplayInterfacialViscosity2021,locheUniversalNonuniversalAspects2020,
+wolde-kidanInfluencePolarCoSolutes2019, locheCommentHydrophobicSurface2019, gonellaWaterChargedInterfaces2021, locheEffectsSurfaceRigidity2022,
+starkStaticDielectricPermittivity2026}.
+We now use a previously investigated system \cite{kowalikHydrationRepulsionDifference2017} consisting
+of water confined by 1,2-dipalmitoylphosphatidylcholine (DPPC) bilayers.
+Phosphatidylcholine lipids are the main component of cellular membranes and are
+therefore widely studied experimentally and theoretically\cite{vanmeerMembraneLipidsWhere2008}. We
+performed two separate sets of simulations with the GROMACS molecular dynamics
+code\cite{abrahamGROMACSHighPerformance2015}. The equilibrium properties are obtained from a system
+containing a single bilayer of \(128\) DPPC molecules hydrated by \(2560\) water
+molecules. Owing to the periodic boundary conditions, the water forms a slab between the
+bilayer and its periodic image along the membrane normal \(z\); see
+\cref{fig:water-lipid-membrane}(a) for a simulation snapshot. To induce a shear flow,
+two bilayers are required that can move relative to each other. We therefore doubled
+this system along \(z\), which yields two bilayers separated by two water slabs, and
+pulled the bilayers along the \(x\) direction with equal and opposite constant forces
+\(\pm F\) acting on their centers of mass, which drives a Couette flow in the water
+between them. The force \(F\) was chosen such that the two bilayers move relative to
+each other with a velocity of \(2\,\mathrm{m\,s^{-1}}\).
+Both systems were simulated under \(NVT\) conditions at $330\,\mathrm{K}$ after
+equilibration in the \(NpT\) ensemble at \(p =1\,\mathrm{bar}\) with semi-isotropic
+pressure coupling. This temperature lies \(16\,\mathrm{K}\) above the main phase
+transition of DPPC at \(314\,\mathrm{K}\)\cite{koynovaPhasesPhaseTransitions1998}, i.e.,
+well inside the fluid phase of the bilayer.
+All simulation details are given in
+\cref{si-sec:details-membrane} of the supplementary material.
+
+First, we apply the \texttt{DensityPlanar} module to the single-bilayer system to extract
+one-dimensional mass density profiles \(\rho_m\) for both water (solid blue) and the
+membrane (dashed red) along the \(z\)-axis, as shown in \cref{fig:water-lipid-membrane}(b).
+The profiles \(\rho_m\) vary gradually across a broad interfacial region, which is
+typical for a soft interface. The water mass
+density changes monotonically and approaches the bulk value in the center of the
+water slab at \(z=0\).
+To locate the water--membrane interface, we employ the Gibbs dividing surface
+(GDS), which replaces the smooth water density profile by a step profile of bulk
+density \(\rho^\text{(bulk)}\) that contains
+the same number of water molecules. For the water slab centered at \(z=0\), the GDS is located at
+\(z = \pm L_\text{w}/2\), with the water slab thickness
+\begin{equation}
+  L_\text{w} = \frac{1}{\rho^\text{(bulk)}} \int_{-L_z/2}^{L_z/2} \rho^\text{w}(z)\,\mathrm{d}z
+  = \frac{N_\text{w}}{A\, \rho^\text{(bulk)}},
+  \label{eq:gds}
+\end{equation}
+where \(\rho^\text{w}\) is the number density profile of the water molecules, \(L_z\) the box length
+along \(z\), \(N_\text{w}\) the number of water molecules, \(A\) the lateral area of the
+simulation box, and \(\rho^\text{(bulk)}\) the bulk number density of water.
+As the bulk reference, we use SPC/E water simulated at the same temperature and pressure
+(\(330\,\mathrm{K}\), \(1\,\mathrm{bar}\)), with \(\rho^\text{(bulk)} = 0.03264\,\text{Å}^{-3}\) (see
+\cref{si-sec:details-bulk} of the supplementary material).
+The GDS is shown as dotted vertical lines in
+Figs.~\ref{fig:water-lipid-membrane}(b) and \ref{fig:water-lipid-membrane}(c).
+
+For the sheared two-bilayer system, we show the velocity profile of the water,
+calculated with \texttt{VelocityPlanar}, as a black line in
+\cref{fig:water-lipid-membrane}(b). Since the instantaneous velocities are dominated by
+thermal motion, we average over both water slabs and use the symmetry of the Couette
+flow: \texttt{VelocityPlanar} antisymmetrizes the profile with respect to the slab center
+when requested.
+The water molecules located within the DPPC
+layers move with the same velocity as the adjacent bilayer.
+In the middle, the water velocity gradient is constant, as expected for
+Couette flow, $\partial_z v_x(z) \propto F/(A \eta)$, where $\eta$ is the
+bulk shear viscosity.
+Close to the interface, this relation no longer holds owing to interfacial
+viscous and surface friction effects
+\cite{schlaichHydrationFrictionNanoconfinement2017,
+carlsonSubnanometerInterfacialHydrodynamics}.
+
+In \cref{fig:water-lipid-membrane}(c), we show the orientational order parameter
+\(P_2 = \langle 3\cos^2\theta - 1 \rangle / 2\), i.e., the average of the second
+Legendre polynomial of \(\cos\theta\), where \(\theta\) is the angle between the
+water dipole and the \(z\)-axis, computed with \texttt{DiporderPlanar}. Close to the
+GDS, \(P_2\) exceeds the isotropic value of zero, indicating that the water
+dipoles preferentially align along the membrane normal.
+
+In Figs.~\ref{fig:water-lipid-membrane}(d) and \ref{fig:water-lipid-membrane}(e),
+we apply the \texttt{DielectricPlanar} module and
+show the parallel \(\varepsilon_\parallel\) and inverse perpendicular
+\(\varepsilon_\perp^{-1}\) dielectric profiles that are obtained from polarization
+density fluctuations.
+The parallel profile \(\varepsilon_\parallel\) of water is smooth and roughly
+proportional to the water density \(\rho_m\).
+In the center of the slab (\(|z| < 3\)\,Å), \(\varepsilon_\parallel = 64.5 \pm 0.3\) is close to the
+bulk value \(\varepsilon^\text{(bulk)} = 63.4 \pm 0.4\) of SPC/E water at the same
+temperature and pressure (\cref{si-sec:details-bulk}).
+Importantly, the fluctuations of the polar lipid headgroups contribute
+significantly to the dielectric response, as previously observed
+\cite{schlaichWaterDielectricEffects2016}.
+The slight asymmetry in the profile can be attributed to asymmetries in the
+lipid headgroup configuration between the two leaflets of the bilayer that persist
+over the full simulation time.
+In the center of the slab, the inverse perpendicular profile of water in
+\cref{fig:water-lipid-membrane}(e) is small, \(\varepsilon_\perp^{-1} \approx 0.06\) for
+\(|z| < 3\)\,Å, but it does not reach the bulk value
+\(1/\varepsilon^\text{(bulk)} \approx 0.016\). Toward the interfaces, the inverse
+perpendicular profiles deviate from the bulk value already well inside the water slab,
+and the profile of the membrane crosses zero. Such zero crossings indicate singularities in
+\(\varepsilon_\perp(z)\) and spatial regions with a negative dielectric response. They
+give rise to local minima in the electrostatic potential, which underpin interfacial
+phenomena such as dielectric overscreening\cite{bonthuisProfileStaticPermittivity2012,
+kornyshevNonlocalDielectricSaturation1997, gonellaWaterChargedInterfaces2021,
+starkStaticDielectricPermittivity2026}.
+
+Since the dielectric profiles vary on molecular length scales, it is useful to
+coarse-grain them, in analogy to the GDS, into step profiles of bulk permittivity
+\(\varepsilon^\text{(bulk)}\) and effective width
+\(L_\alpha^\text{eff}\)\cite{schlaichWaterDielectricEffects2016,
+starkStaticDielectricPermittivity2026}. As the electric field parallel to the interface
+and the displacement field perpendicular to it are constant, the step profiles must
+reproduce the integrated parallel displacement field and the perpendicular electrostatic
+potential drop, respectively. This yields
+\begin{align}
+  L_\parallel^\text{eff} &= \frac{\int_{-L_z/2}^{L_z/2} \left[\varepsilon_\parallel(z) - 1\right]\mathrm{d}z}
+  {\varepsilon^\text{(bulk)} - 1} \qquad \text{and}
+  \label{eq:dds-par}
+  \\
+  L_\perp^\text{eff} &= \frac{\int_{-L_z/2}^{L_z/2} \left[\varepsilon_\perp^{-1}(z) - 1\right]\mathrm{d}z}
+  {\left(\varepsilon^\text{(bulk)}\right)^{-1} - 1}.
+  \label{eq:dds-perp}
+\end{align}
+The resulting parallel and perpendicular dielectric dividing surfaces (DDSs) at
+\(z = \pm L_\alpha^\text{eff}/2\) are shown as dashed vertical lines in
+Figs.~\ref{fig:water-lipid-membrane}(d) and \ref{fig:water-lipid-membrane}(e). Their distance to the GDS defines the
+dielectric interfacial shift
+\(\delta_\alpha = (L_\alpha^\text{eff} - L_\text{w})/2\)\cite{starkStaticDielectricPermittivity2026}.
+We find \(\delta_\parallel = -0.3 \pm 0.1\)\,Å and \(\delta_\perp = -2.7 \pm 0.3\)\,Å, i.e.,
+both DDSs lie inside the GDS, the perpendicular one considerably
+farther inside, which reflects the reduced perpendicular response of interfacial water. These
+values are close to the shifts \(\delta_\parallel \approx -0.5\)\,Å and
+\(\delta_\perp \approx -2.5\)\,Å reported previously for water at DMPC
+bilayers\cite{locheUniversalNonuniversalAspects2020, starkStaticDielectricPermittivity2026}.
+
+\subsection{Water in cylindrical nanotubes}\label{sec:application-cylinder}
+
+\begin{figure*}
+  \includegraphics{figures/water-in-carbon-nanotube}
+  \caption{\label{fig:water-in-carbon-nanotube}
+    (a)~Snapshots of a system with SPC/E water confined in a rigid cylindrical carbon
+    nanotube (CNT) with radius \(R=27\,\text{Å}\): perspective view of three periodic images
+    along the tube axis and front view. (b)~Mass density profile
+    \(\rho_m\) of water (blue line, left axis) versus the radial distance
+    \(r\) from the tube axis. The black line is the velocity profile \(v_z\)
+    of water (right axis) from separate nonequilibrium simulations, in which a constant
+    acceleration along the tube axis acts on all water atoms.
+    The thick gray vertical line marks the position of the carbon atoms.
+    (c)~Orientational order parameter \(P_2\) of the
+    water dipole with respect to the \(r\)-axis. The dotted horizontal line marks the
+    isotropic value. (d)~Axial dielectric profile \(\varepsilon_z\).
+    (e)~Inverse radial dielectric profile \(\varepsilon^{-1}_r\). In
+    (d) and (e), the panels are split at \(r = 15\,\text{Å}\) into two
+    parts with different \(y\)-scales, given on the left and right axes,
+    respectively, to resolve both the plateau of
+    \(\varepsilon_z\) inside the tube and the tail of
+    \(\varepsilon^{-1}_r\) toward the wall. The dotted horizontal lines in
+    (d) and (e) mark the bulk values \(71.2\) and \(1/71.2\) of SPC/E water at
+    \(300\,\mathrm{K}\).
+    The inset in (d) magnifies the onset of \(\varepsilon_z\) close to
+    the tube axis (gray box). Each panel shows only the dividing surface obtained from
+    the profiles it displays: the dotted vertical lines in panels (b) and
+    (c) mark the GDS, while the dashed lines in panels
+    (d) and (e) mark the axial and radial DDSs, respectively. All profiles
+    employ a bin width of \(0.1\,\text{Å}\), except for \(v_z\), where
+    \(2\,\text{Å}\) were used in order to increase statistics.
+    The shaded bands show the standard errors of the mean per bin
+    (\cref{si-sec:errors-applications}).}
+\end{figure*}
+
+\noindent For the cylindrical geometry, we use a system similar to that of our previous work in
+Ref.~\citenum{locheGiantAxialDielectric2019}. It consists of a water-filled armchair carbon
+nanotube (CNT) centered in a rectangular simulation box. Periodic boundary conditions are
+applied with a box length \(L=5.16\,\mathrm{nm}\) along the tube axis. The carbon atoms of the CNT
+are held at their positions by stiff harmonic restraints, i.e., the tube is effectively
+rigid, and they are unpolarizable and charge-neutral; see
+\cref{fig:water-in-carbon-nanotube}(a) for simulation snapshots. The CNT has a
+radius of \(R=27\,\text{Å}\), which is defined by the positions of the carbon atoms.
+The number of water molecules was chosen such that the water in the tube core has the
+density of bulk SPC/E water at \(300\,\mathrm{K}\) and \(1\,\mathrm{bar}\), and all
+simulations were run at \(300\,\mathrm{K}\) and constant volume. For further details on the molecular dynamics simulation, see
+\cref{si-sec:details-cnt} of the supplementary material.
+
+From the MD simulations, we extract the radial mass density \(\rho_m(r)\) using the MAICoS
+module \texttt{DensityCylinder}, shown as a blue line in
+\cref{fig:water-in-carbon-nanotube}(b). The positions of the carbon atoms are shown as
+a thick gray vertical line. The density profile shows the typical oscillations close to
+the CNT wall. Additionally, we run a simulation with an applied flow
+(constant acceleration \(a = 6.5 \times 10^{-5}\,\mathrm{nm\,ps^{-2}}\) acting on all
+water atoms, corresponding to a pressure gradient for the incompressible water, which
+yields a mean flow velocity of \(9.6\,\mathrm{m\,s^{-1}}\))
+and show the profile \(v_z(r)\) of the axial center-of-mass velocity of the water
+molecules as a black line. The profile shows that the velocity remains approximately
+constant throughout the CNT. This near-constant velocity
+profile is a signature of the large hydrodynamic slip length of water at carbon
+nanotube walls\cite{bocquetNanofluidicsBulkInterfaces2010}, here much larger than the
+tube radius. Such slip lengths far exceed the value of about \(8\,\mathrm{nm}\) measured
+for water on graphite\cite{maaliMeasurementSlipLength2008}, while in multiwalled carbon
+nanotubes with radii of \(15\) to \(50\,\mathrm{nm}\), measured slip lengths increase with
+decreasing radius up to \(300\,\mathrm{nm}\)\cite{secchiMassiveRadiusdependentFlow2016}.
+The slip length in our simulations is in part an artifact of the classical force field
+used: classical force fields lack the quantum friction that arises from the coupling of
+the charge fluctuations of water to the electronic excitations of the carbon, which
+has been proposed to dominate the friction of water on carbon
+surfaces\cite{kavokineFluctuationinducedQuantumFriction2022}.
+
+From a simulation without flow, we compute the orientational order parameter
+\(P_2\) of the water dipoles with respect to the radial axis with
+\texttt{DiporderCylinder} and the permittivity profiles
+\(\varepsilon_z(r)\) and \(\varepsilon_r^{-1}(r)\) with
+\texttt{DielectricCylinder}, which evaluates the fluctuation
+formulas\cite{locheGiantAxialDielectric2019}
+\(\varepsilon_z(r) = 1 + c_z(r)/(\varepsilon_0 k_\text{B}T)\)
+and
+\(\varepsilon_r^{-1}(r) = 1 - 2\pi L r\, c_r(r)/(\varepsilon_0
+k_\text{B}T)\). Here, \(c_\alpha(r) = \expval{m_\alpha(r) M_\alpha} -
+\expval{m_\alpha(r)}\expval{M_\alpha}\) denotes the covariance as in the planar case,
+\(M_z\) is the total dipole moment of the system along the tube axis, and
+\(M_r = \int m_r(r)\,\mathrm{d}r\). The axial polarization density \(m_z(r)\) is
+obtained by virtual cutting along the tube axis as in the planar case, and the radial
+one from the charge \(Q(r)\) enclosed within radius \(r\) as
+\(m_r(r) = -Q(r)/(2\pi L r)\). The resulting profiles are shown in
+Figs.~\ref{fig:water-in-carbon-nanotube}(c)--\ref{fig:water-in-carbon-nanotube}(e). The
+orientational order parameter \(P_2\), shown in \cref{fig:water-in-carbon-nanotube}(c),
+oscillates close to the wall similarly to the mass density \(\rho_m(r)\). In the first
+water layer at the wall, \(P_2\) drops well below the isotropic value, i.e., the water
+dipoles are preferentially oriented parallel to the wall. The profile stops just below
+\(25\,\text{Å}\) because no water molecules are found beyond this distance
+during the simulation.
+
+The axial permittivity profile \(\varepsilon_z(r)\) in
+\cref{fig:water-in-carbon-nanotube}(d) mostly follows the variations in the density. The
+inverse radial dielectric profile \(\varepsilon_r^{-1}(r)\) in
+\cref{fig:water-in-carbon-nanotube}(e), in contrast, exhibits pronounced oscillations
+close to the CNT axis, which are absent in \(\varepsilon_z(r)\).
+As shown in
+Ref.~\citenum{locheGiantAxialDielectric2019}, the same oscillations appear when bulk water
+is analyzed in cylindrical coordinates, i.e., they are not caused by the CNT but by the
+discreteness of water around the origin of the cylindrical coordinate system. This
+origin acts like an infinitesimal wire along the tube axis, similar to the bounding
+walls in planar geometry. Thus, in the cylindrical case, the dielectric profiles
+oscillate close to both boundaries, i.e., the carbon atoms at the wall and the origin
+of the cylindrical coordinate system.
+
+The GDS and the DDSs can be constructed for cylindrical geometries in
+the same way as for planar interfaces\cite{locheGiantAxialDielectric2019}. The GDS is
+located at the radius \(R_\text{w} = [N_\text{w}/(\pi L \rho^\text{(bulk)})]^{1/2}\)
+of a cylinder of bulk water that contains all \(N_\text{w}\) water molecules. For the
+axial component of the dielectric profile, a step profile of bulk permittivity must reproduce the laterally
+averaged displacement field along the tube axis, which yields the effective radius
+\begin{equation}
+  R_z^\text{eff} = \left[\frac{2\int_0^\infty r \left[\varepsilon_z(r) - 1\right]\mathrm{d}r}
+  {\varepsilon^\text{(bulk)} - 1}\right]^{1/2},
+  \label{eq:dds-cyl}
+\end{equation}
+the cylindrical analog of \(L_\parallel^\text{eff}\) in \cref{eq:dds-par}. For the radial
+component, the step profile must instead reproduce the electrostatic potential drop in
+the radial direction. Since \(r D_r(r)\) is constant, this drop involves
+\([r\varepsilon_r(r)]^{-1}\) and has to be evaluated with respect to a reference cylinder
+of radius \(R_0\) around the tube axis, which in the limit \(R_0 \to 0\) becomes the
+infinitesimal wire discussed above\cite{locheGiantAxialDielectric2019}. Instead of
+evaluating the potential close to the tube center, where \(\varepsilon_r^{-1}(r)\)
+oscillates strongly, we choose \(R_0 = 10\)\,Å, beyond which the oscillations have
+decayed and \(\varepsilon_r^{-1}(r)\) has reached its bulk value, i.e., the water inside
+the reference cylinder behaves just like a reference cylinder cut out of bulk water.
+
+Only the region outside \(R_0\) then contributes
+to the shift of the dividing surface, which yields
+\begin{equation}
+  \int_{R_0}^{\infty} \frac{\varepsilon_r^{-1}(r) - 1}{r}\,\mathrm{d}r
+  = \left[\left(\varepsilon^\text{(bulk)}\right)^{-1} - 1\right]
+  \ln\frac{R_r^\text{eff}}{R_0}.
+  \label{eq:dds-cyl-rad}
+\end{equation}
+Since the integrand equals its bulk value in the plateau, \(R_r^\text{eff}\) does not
+depend on the precise choice of \(R_0\): it changes by at most \(0.16\)\,Å for
+\(R_0\) between \(10\) and \(18\)\,Å, less than its statistical error. As the bulk reference,
+we use the number density \(\rho^\text{(bulk)} = 0.03325\,\text{Å}^{-3}\) and the static permittivity
+\(\varepsilon^\text{(bulk)} = 71.2 \pm 0.5\) of SPC/E water at \(300\,\mathrm{K}\) and
+\(1\)\,bar (\cref{si-sec:details-bulk}). The water in the tube core is bulk-like: by
+construction, the water density in the core equals the
+bulk value (\cref{si-sec:details-cnt}), and the axial permittivity in the core
+(\(2\,\text{Å} < r < 12\,\text{Å}\)), \(\varepsilon_z = 70.8 \pm 0.6\), agrees
+with \(\varepsilon^\text{(bulk)}\). With these reference values, the GDS lies at
+\(R_\text{w} \approx 25.1\)\,Å.
+The corresponding axial
+DDS lies outside the GDS, shifted by
+\(\delta_z = R_z^\text{eff} - R_\text{w} = 2.0 \pm 0.1\)\,Å, which is
+close to the parallel shift \(\delta_\parallel \approx 1.9\)\,Å at planar
+graphene\cite{starkStaticDielectricPermittivity2026}. This agrees with the observation
+that the interfacial profiles in carbon nanotubes closely resemble those at planar
+graphene\cite{locheGiantAxialDielectric2019}.
+The radial DDS, \(R_r^\text{eff} \approx 25.9\)\,Å, is shifted by
+only \(\delta_r = R_r^\text{eff} - R_\text{w} = 0.8 \pm 0.2\)\,Å, i.e., it lies close to the
+GDS, and the shift is clearly smaller than the axial one, which reflects the weaker radial
+dielectric response of interfacial water compared with its axial
+response\cite{locheGiantAxialDielectric2019}.
+
+
+\subsection{Spherical water droplet in oil}\label{sec:application-sphere}
+
+\begin{figure*}
+  \includegraphics{figures/water-droplet-in-oil}
+  \caption{\label{fig:water-droplet-in-oil}
+    (a)~Snapshot of the simulation of a liquid water droplet of radius
+    \(R = 25\,\text{Å}\) in \(n\)-hexane at \(300\,\mathrm{K}\). Water is shown with
+    red (O) and white (H) atoms, hexane with gray (C) and white (H) atoms; hexane in
+    front of the droplet center is omitted.
+    (b)~Mass density profiles \(\rho_m\) of water (solid blue) and
+    hexane (dashed red) over the radial distance \(r\) from the droplet center.
+    (c)~Charge density profiles \(\rho_q\) of water (solid blue) and hexane
+    (dashed red). The black line shows the electrostatic potential \(\varphi\) (right
+    axis) of both, obtained by integrating the Poisson equation in spherical
+    coordinates, with \(\varphi = 0\) in bulk hexane.
+    (d)~Orientational order
+    parameter \(P_2\) of the water dipole with respect to the \(r\)-axis. The dotted
+    horizontal line marks the isotropic value. (e)~Inverse radial dielectric
+    profile \(\varepsilon^{-1}_r\) of water. The panel is split at
+    \(r = 13\,\text{Å}\) into two parts with different \(y\)-scales, given on the left
+    and right axes, respectively, to resolve both the oscillations close to the
+    droplet center and the profile at the interface. The dotted horizontal line marks
+    the bulk value \(1/71.2\) of SPC/E water at \(300\,\mathrm{K}\). The vertical dotted
+    line in panels (b)--(e) marks the GDS. All profiles use bins of width
+    \(0.1\,\text{Å}\).}
+\end{figure*}
+
+Having applied MAICoS to planar and cylindrical systems, we
+now turn to a spherical system: a
+water droplet submerged in oil, namely \(n\)-hexane. The radius of the water
+droplet was chosen to be \(R=25\,\text{Å}\). To construct the system, a sphere of
+radius \(R\) containing \(2176\) water molecules, i.e., SPC/E water at its bulk
+density, was cut out of a box filled with randomly placed water molecules and inserted
+at the center of a cubic simulation box. The remaining volume was then filled with
+\(4278\) randomly placed and rotated \(n\)-hexane molecules that do not overlap with the
+water, a number that corresponds to the experimental density \(\rho_m = 0.655\,\mathrm{g\,cm^{-3}}\)
+of \(n\)-hexane in a cubic box of side \(4R = 100\,\text{Å}\).
+The system was equilibrated with pressure coupling at \(1\,\mathrm{bar}\), which yielded a
+cubic box of side \(100.9\,\text{Å}\) for the production run; all simulation details are
+given in
+\cref{si-sec:details-droplet} of the supplementary material. See
+\cref{fig:water-droplet-in-oil}(a) for a simulation snapshot. 
+
+Figures~\ref{fig:water-droplet-in-oil}(b) and \ref{fig:water-droplet-in-oil}(c) show the radial mass
+density \(\rho_m\) and the charge density \(\rho_q\) of water and hexane calculated using
+\texttt{DensitySphere}.
+All profiles are computed with respect to the instantaneous center of mass of the water
+droplet, which MAICoS supports via the \texttt{refgroup} parameter, so that the
+diffusion of the droplet through the oil does not broaden the profiles.
+
+Inside the droplet, the water density reaches a plateau of
+\(\rho_m \approx 1.015\,\mathrm{g\,cm^{-3}}\), about \(2.0\,\%\) above the SPC/E bulk
+density \(0.9947\,\mathrm{g\,cm^{-3}}\) (\cref{si-sec:details-bulk}), which we attribute to the compression of the droplet by the
+Laplace pressure \(\Delta p = 2\gamma/R\) of the curved interface. With the isothermal
+compressibility \(\kappa_T = 5.2 \times 10^{-5}\,\mathrm{bar^{-1}}\) of SPC/E water
+(\cref{si-sec:details-bulk}), this compression corresponds to \(\Delta p \approx 390\)\,bar and
+thus to an interfacial tension \(\gamma = \Delta p\, R/2 \approx 49\,\mathrm{mN\,m^{-1}}\), close to
+the experimental value of \(50.4\,\mathrm{mN\,m^{-1}}\) for the water--\(n\)-hexane interface at
+\(25\,^\circ\mathrm{C}\)\cite{zeppieriInterfacialTensionAlkane2001}.
+At the interface, both profiles change monotonically and without the pronounced density
+layering found at the rigid graphene wall
+[\cref{fig:water_graph_2drdf-pdf}(c)]. The water density drops from \(90\,\%\) to
+\(10\,\%\) of its plateau value within \(\approx 4\)\,Å, and the water and hexane profiles
+overlap over a comparable range. These smooth sigmoidal profiles agree with those
+reported for the planar water--hexane and water--vapor interfaces with the same water
+and hexane force fields, where the broadening originates mostly from the intrinsic
+roughness of the interfacial water layer and, to a lesser extent, from capillary waves,
+whereas water at rigid graphene and graphite shows pronounced
+layering\cite{locheEffectsSurfaceRigidity2022}.
+
+As for the planar and cylindrical systems, we locate the interface by the GDS, which for
+a sphere is the radius
+\(R_\text{w} = [3N_\text{w}/(4\pi\rho^\text{(bulk)})]^{1/3}\) of a sphere of bulk water
+containing all \(N_\text{w}\) water molecules. Using the SPC/E bulk density at
+\(1\,\mathrm{bar}\) as the reference, as for the other systems, the water GDS lies at \(R_\text{w} = 25.0\)\,Å. Defining the GDS of
+hexane analogously from the hexane excess with respect to its bulk density outside the
+droplet places it at \(\approx 25.6\)\,Å, i.e., about \(0.6\)\,Å farther out. The two dividing surfaces thus
+do not coincide, reflecting a small net density depletion at the hydrophobic
+water--hexane interface.
+
+The charge density \(\rho_q\) of water in \cref{fig:water-droplet-in-oil}(c) shows a
+negative minimum of \(\approx -0.47\,\mathrm{e\,nm^{-3}}\) at \(r \approx 23.4\)\,Å, just
+inside the GDS, and a positive maximum of \(\approx 0.29\,\mathrm{e\,nm^{-3}}\) at
+\(r \approx 26.7\)\,Å, just outside, i.e., the water hydrogens extend farther into the
+oil phase than the oxygens.
+Integrating the Poisson equation in spherical coordinates over the charge densities of
+water and hexane, with \(\varphi = 0\) in bulk hexane, yields the electrostatic potential
+shown in \cref{fig:water-droplet-in-oil}(c). Inside the droplet, \(\varphi\) reaches a
+plateau of \(\varphi = -0.35 \pm 0.05\)\,V relative to the oil. This interfacial
+potential results from a contribution of \(\approx -0.62\)\,V from the water, which is
+partially compensated by \(\approx +0.28\)\,V from the hexane, whose charge distribution
+is likewise structured at the interface. The value agrees with the
+\(\approx -0.37\)\,V reported for the planar water--hexane interface with the same force
+fields and is close to the \(\approx -0.38\)\,V at graphene, whereas it is considerably
+smaller in magnitude than the \(\approx -0.6\)\,V at the water--vapor
+interface\cite{locheEffectsSurfaceRigidity2022}. Thus, at this droplet radius, curvature
+has only a minor effect on the interfacial potential, which is instead governed by the
+presence of the oil phase.
+
+\Cref{fig:water-droplet-in-oil}(d) shows the orientational order parameter
+\(P_2 = \langle 3\cos^2\theta - 1\rangle/2\) computed using \texttt{DiporderSphere},
+where \(\theta\) is now the angle between the water dipole and the radial unit vector
+and the average is taken over all water molecules in a radial bin.
+As for the planar and cylindrical cases, \(P_2\) ranges from
+\(-1/2\) for dipoles oriented perfectly tangentially to the interface to \(1\) for
+dipoles oriented perfectly radially. Inside the droplet, \(|P_2| \le 2 \times 10^{-3}\) for
+\(5\,\text{Å} < r < 19\)\,Å, i.e., the water is isotropic as in bulk. Orientational order sets
+in at \(r \approx 20\)\,Å, about \(5\)\,Å inside the GDS, where the water density still
+equals its plateau value. \(P_2\) then decreases monotonically to a minimum of
+\(P_2 \approx -0.16\) at \(r \approx 28.4\)\,Å, where the water density has dropped to
+about \(1.5\,\%\) of its plateau value. This minimum corresponds to
+\(\langle\cos^2\theta\rangle \approx 0.22\), compared with the isotropic value \(1/3\),
+i.e., the water dipoles are preferentially oriented tangentially to the interface, and
+this preference is strongest for the outermost molecules that protrude into the hexane.
+This is opposite to the behavior at the hydrophilic lipid membrane, where \(P_2 > 0\) close to the GDS
+[\cref{fig:water-lipid-membrane}(c)], and indicates that water at a hydrophobic
+interface keeps its hydrogen-bond network intact by orienting its dipoles parallel to
+the interface.
+Beyond \(r \approx 30\)\,Å, \(P_2\) returns toward the isotropic value. Because \(P_2\) is
+a per-molecule average, it remains well defined where the water density is small, but
+its statistical uncertainty grows from \(\approx 2 \times 10^{-3}\) at \(r = 30\)\,Å to
+\(\approx 0.04\) at \(r = 34\)\,Å, since only a few water molecules reach this region.
+The decrease of \(|P_2|\) between \(31\) and \(33\)\,Å exceeds these uncertainties; we
+attribute it to water molecules that are only loosely connected to the droplet, e.g.,
+at the tips of protruding water fingers or dissolved in the hexane, and are therefore
+less oriented.
+
+\Cref{fig:water-droplet-in-oil}(e) shows the inverse radial dielectric profile
+computed using \texttt{DielectricSphere}, which evaluates the spherical analog of the
+fluctuation formula for the cylinder\cite{schaafDielectricResponseWater2015},
+\(\varepsilon_r^{-1}(r) = 1 - 4\pi r^2 c_r(r)/(\varepsilon_0 k_\text{B}T)\), with the
+radial polarization density \(m_r(r) = -Q(r)/(4\pi r^2)\) and
+\(M_r = \int m_r(r)\,\mathrm{d}r\). As for the nanotube
+[\cref{fig:water-in-carbon-nanotube}(e)], \(\varepsilon_r^{-1}\) oscillates strongly
+close to the droplet center, with amplitudes of up to \(\approx 40\) for
+\(r < 10\)\,Å, since the origin of the coordinate system acts like a point-like
+solute\cite{schaafDielectricResponseWater2015}. Farther out, the profile is dominated by
+noise: the prefactor \(4\pi r^2\) (compared with \(2\pi L r\) for the cylinder)
+amplifies the statistical error of the covariance, so that despite averaging over
+\(10^6\) frames, the uncertainty of a single \(0.1\)\,Å bin grows to \(\approx 2\) at
+\(r = 20\)\,Å and stays at about this value up to the GDS, two orders of magnitude above
+the bulk value \(1/71.2\). Consequently, neither the bulk plateau inside the droplet nor possible sign
+changes of \(\varepsilon_r^{-1}\) close to the interface, i.e., overscreening as at
+planar interfaces\cite{bonthuisProfileStaticPermittivity2012,locheEffectsSurfaceRigidity2022},
+can be resolved. Beyond \(r \approx 30\)\,Å, where hardly any water is present,
+\(\varepsilon_r^{-1} \to 1\), since only the polarization of water enters \(m_r(r)\).
+For the same reason, a radial DDS can only be estimated very
+roughly. The spherical analog of the construction for the cylinder requires
+\begin{equation}
+  \int_{R_0}^\infty \frac{\varepsilon_r^{-1}(r) - 1}{r^2}\,\mathrm{d}r =
+  \left[\left(\varepsilon^\text{(bulk)}\right)^{-1} - 1\right]
+  \left(\frac{1}{R_0} - \frac{1}{R_r^\text{eff}}\right),
+\end{equation}
+the same integral that determines the Born solvation energy of a charge in the droplet
+center\cite{schaafDielectricResponseWater2015}. For \(R_0\) between \(10\) and
+\(15\)\,Å, we obtain \(R_r^\text{eff}\) between \(26\) and \(30\)\,Å with statistical
+uncertainties of \(3\)--\(7\)\,Å.
+Given these uncertainties, this estimate should not be overinterpreted, but it might hint
+at an increased dielectric response of spherically confined water in this system.
+Resolving the radial dielectric response at spherical interfaces therefore
+requires either considerably longer sampling or an explicit perturbation, e.g.,
+a charge placed at the droplet center.
+
+\subsection{Two-dimensional PDF of water confined between graphene
+sheets}\label{sec:application-pdf-planar}
+
+\begin{figure*}
+  \includegraphics{figures/water-in-graphene-sheets}
+  \caption{\label{fig:water_graph_2drdf-pdf}
+    (a)~Snapshot of water confined between two graphene sheets with a separation of
+    \(34\)\,Å.
+    (b)~Planar O--O PDF \(g_{\text{2D}}(r)\) in slabs of width \(2\)\,Å at a distance
+    \(z\) from the lower sheet, normalized by its mean at \(r > 10\)\,Å and shifted
+    vertically for clarity; thin dashed lines mark \(g_{\text{2D}}(r) = 1\). The
+    uppermost black dashed line shows the RDF \(g(r)\) of bulk SPC/E water.
+    (c)~Mass density profile \(\rho_m\) of water; the shaded regions mark the
+    slabs of (b) in the same colors.
+    (d)~Coordination number \(n_\text{coord}\) (\cref{eq:ncoord}) of water in
+    each slab, colored as in (b); the black dashed line shows the bulk value
+    obtained from \(g(r)\).
+    Lower inset: \(g_{\text{2D}}(r)\) of the slab at \(z = 8\)\,Å with the
+    integration range up to the first minimum shaded.
+    Upper inset: water molecules (yellow) in the first
+    coordination shell of a central molecule (red); molecules farther away are shown in
+    dark red. Panels (b)--(d) show only the lower half of the slit, which is symmetric
+    about its midplane. The density profile and the PDFs use bins of width \(0.1\)\,Å.}
+\end{figure*}
+
+We now turn to the application of the planar PDF, calculated with \texttt{PDFPlanar}.
+\Cref{fig:water_graph_2drdf-pdf} shows the planar O--O PDF of water confined between
+two graphene sheets separated by \(34\,\text{Å}\), calculated in slabs of width
+\(2\,\text{Å}\) at a distance \(z\) from the lower graphene sheet; the simulation details
+are given in \cref{si-sec:details-graphene} of the supplementary material. Since the
+in-plane density of a slab is not known a priori (\cref{sec:pdf}), we normalize each
+\(p_\text{2D}(r)\) by its mean value at \(r > 10\,\text{Å}\), where correlations have
+decayed, i.e.,
+\(g_\text{2D}(r) = p_\text{2D}(r)/\langle p_\text{2D}\rangle_{r > 10\,\text{Å}}\), so
+that \(g_\text{2D}(r) \to 1\) at large distances.
+
+The PDF at \(z = 12\,\text{Å}\) (brown) is practically identical to the RDF of bulk water
+(black dashed line), with three peaks at \(r = 2.7\,\text{Å}, 4.5\,\text{Å}\), and
+\(6.8\,\text{Å}\). The PDFs at \(z = 10\,\text{Å}\) (orange) and \(z = 8\,\text{Å}\)
+(purple) differ only marginally from it. Closer to the interface, a slight change can be
+observed at \(z = 6\,\text{Å}\) (green): the peak positions are similar to those of
+bulk water, but the first peak is slightly higher and the second peak slightly lower.
+This hints at an increasing in-plane structuring of the water toward the interface.
+At \(z = 4\,\text{Å}\) (red), the second peak is shifted to \(r = 5.4\,\text{Å}\).
+Directly at the interface, at \(z = 2\,\text{Å}\) (blue), where the water density is
+low, the PDF resembles that at \(z = 4\,\text{Å}\), with the second peak split into two
+maxima at \(r \approx 4.9\) and \(5.4\,\text{Å}\).
+
+\Cref{fig:water_graph_2drdf-pdf}(d) shows the coordination number of each slab, which is
+obtained from the planar PDF in analogy to the three-dimensional case as
+\begin{equation}
+  \label{eq:ncoord}
+  n_\text{coord} = 4\pi\rho^\text{(bulk)} \int_0^{r_\text{min}} r^2\, g_\text{2D}(r)\,
+  \mathrm{d}r,
+\end{equation}
+where \(r_\text{min}\) is the position of the first minimum of \(g_\text{2D}(r)\) and
+\(\rho^\text{(bulk)} = 0.03325\,\text{Å}^{-3}\) is the number density of bulk SPC/E water
+at \(300\,\text{K}\) (\cref{si-sec:details-bulk}).
+\(n_\text{coord}\) is thus the number of neighbors a molecule would have in water of
+bulk density if the correlations within the plane held in all directions. For the slabs at
+\(z \geq 6\,\text{Å}\), where this assumption holds, \(n_\text{coord} \approx 4.4\)--\(4.7\),
+in line with the value of \(4.6\) obtained from the RDF of bulk SPC/E water. Closer to the
+interface, \(n_\text{coord}\) increases to \(\approx 6.5\) at \(z = 4\,\text{Å}\) and
+\(\approx 7\) at \(z = 2\,\text{Å}\). These larger values indicate not
+that a molecule has more neighbors, but rather that its neighbors are
+concentrated in the plane parallel to the graphene sheet.
+
+Based on these findings, we now discuss the structure of the interfacial water.
+The first peak of the PDF remains at
+\(r = 2.7\,\text{Å}\), the O--O distance of a hydrogen-bonded pair, but its height
+increases from about \(3\) to about \(4\), and at \(z = 4\,\text{Å}\) the first minimum
+shifts from \(3.35\) to \(3.55\,\text{Å}\). Moreover, the second peak moves from
+\(4.5\,\text{Å}\), the distance of second neighbors in a tetrahedral network, to about
+\(5.4\,\text{Å}\), i.e., nearly twice the hydrogen-bond distance, which indicates that the angle
+between neighboring hydrogen bonds widens within the plane. The split of the second
+peak at \(z = 2\,\text{Å}\) into maxima at \(\approx 4.9\) and \(5.4\,\text{Å}\) is
+consistent with this picture: in a planar hexagonal ring with an O--O distance
+\(d = 2.7\,\text{Å}\), second and third neighbors lie at \(\sqrt{3}\,d \approx
+4.7\,\text{Å}\) and \(2d \approx 5.4\,\text{Å}\), whereas a tetrahedral network yields
+\(\approx 4.5\,\text{Å}\). As the maximum at \(4.9\,\text{Å}\) is the less pronounced
+one, the interfacial layer appears to form a disordered network of planar hydrogen-bonded rings
+rather than an ordered hexagonal lattice.
+These observations indicate
+that the hydrogen-bond network flattens near the interface: as the water molecules
+cannot penetrate the graphene sheet, they lack neighbors on the side of the sheet and
+arrange their hydrogen bonds within the plane parallel to it.
+
+The slab-wise planar PDF thus resolves how the in-plane structure of water changes with
+the distance from the interface, information that neither the density profile nor the
+three-dimensional RDF provides.
+
+\subsection{Angular and axial PDFs of water confined in carbon nanotubes}\label{sec:application-pdf-cylinder}
+
+\begin{figure*}
+  \centering
+  \includegraphics{figures/water-in-carbon-nanotube_pdf}
+  \caption{\label{fig:water_graph_cyl_pdf}
+    (a)~Number density profiles \(\rho(r)\) of water molecules as a function of the
+    distance \(r\) from the axis of the \((7,7)\), \((10,10)\), and \((20,20)\) armchair
+    nanotubes (bins of width \(0.1\)\,Å), with the corresponding radii given in the
+    legend. The shaded regions mark the radial slices of width \(1\)\,Å in which the
+    PDFs are calculated, in bins of width \(0.2\)\,Å in \(r\phi\) and \(z\).
+    (b)~Angular PDF \(g_{\text{1D}}(\phi)\) of water molecules as a function of the arc
+    length \(r\phi\) at the slice center \(r\), normalized by the mean of
+    \(p_\text{1D}(z)\) at \(z > 20\)\,Å (see text). The inset enlarges \(g_{\text{1D}}(\phi)\) for \(R = 4.7\)\,Å, which is
+    barely visible on the main scale (gray box).
+    (c)~Axial PDF \(g_{\text{1D}}(z)\), normalized as in (b). The snapshots show front views of the
+    three nanotubes to scale, labeled with their radii; the carbon atoms are colored as
+    the corresponding profiles.}
+\end{figure*}
+
+Finally, we apply \texttt{PDFCylinder} to water confined in three armchair nanotubes
+with radii \(R = 4.7\), \(6.8\), and \(13.6\)\,Å (\cref{fig:water_graph_cyl_pdf}); the
+simulation details are given in \cref{si-sec:details-cnt-pdf} of the supplementary
+material. The radial number density profiles in \cref{fig:water_graph_cyl_pdf}(a),
+computed with \texttt{DensityCylinder}, show that the arrangement of water depends
+strongly on the tube radius. In the narrowest tube, the water forms a single layer at
+\(r \approx 1.5\)\,Å from the axis. For \(R = 6.8\)\,Å, a layer at \(r \approx 3.5\)\,Å
+surrounds a chain of molecules close to the axis, whereas for \(R = 13.6\)\,Å several
+layers form, with the contact layer at \(r \approx 10.2\)\,Å and a density close to the
+bulk value near the axis. The PDFs are calculated for the water molecules in a radial
+slice of width \(1\)\,Å centered on the density maximum of the outermost water layer
+(shaded regions). The angular PDF counts pairs at the same axial position, i.e., around
+the circumference, and the axial PDF pairs at the same angular position, i.e., along a
+line parallel to the tube axis. Two molecules count as being at the same radial, axial,
+or angular position if their radial distances from the axis, their axial positions, or
+their positions along the circumference differ by less than \(0.1\)\,Å, the default
+slice width \texttt{drwidth} of \texttt{PDFCylinder}. Since both count pairs at the same radial position,
+while the density varies strongly within these thin layers, dividing them by the mean
+number density of the slice does not give PDFs that tend to unity for uncorrelated
+molecules. As for the planar PDFs, we therefore normalize both by the mean 
+\(p_\text{1D}(z)\) at large distances,
+\(g_\text{1D}(\phi) = p_\text{1D}(\phi)/\langle p_\text{1D}(z)\rangle_{z > 20\,\text{Å}}\)
+and \(g_\text{1D}(z) = p_\text{1D}(z)/\langle p_\text{1D}(z)\rangle_{z > 20\,\text{Å}}\),
+which is also the value that \(p_\text{1D}(\phi)\) tends to for uncorrelated molecules.
+To compare the different radii, \(g_\text{1D}(\phi)\) is shown as a function of the arc
+length \(r\phi\) at the slice center \(r\).
+
+In the widest tube, both PDFs
+[Figs.~\ref{fig:water_graph_cyl_pdf}(b) and \ref{fig:water_graph_cyl_pdf}(c)] show a
+first peak at \(\approx 2.8\)\,Å, the O--O distance
+of hydrogen-bonded neighbors, a weak second peak at \(\approx 5.5\)\,Å, and
+decay to unity beyond \(\approx 8\)\,Å.
+The contact layer is thus liquid-like with
+short-ranged order, and its second-neighbor distance of about twice the hydrogen-bond
+distance resembles that in the contact layer at a planar graphene sheet
+(\cref{sec:application-pdf-planar}). With decreasing radius, the order becomes more
+pronounced. For \(R = 6.8\)\,Å, \(g_\text{1D}(\phi)\) exhibits a sharp first peak of
+height \(\approx 4.6\) at \(r\phi \approx 2.9\)\,Å, followed by peaks at \(5.8\) and
+\(8.9\)\,Å, i.e., at multiples of the hydrogen-bond distance up to the largest possible
+arc length \(\pi r \approx 10.8\)\,Å. The molecules in the outer layer thus form rings of
+hydrogen-bonded neighbors around the circumference. The peaks of \(g_\text{1D}(z)\) at
+multiples of \(\approx 2.8\)\,Å decay within \(\approx 20\)\,Å, i.e., these rings stack
+along the axis with short-ranged correlations, reminiscent of the ice nanotubes of
+stacked rings found in carbon nanotubes\cite{kogaFormationOrderedIce2001}.
+In the narrowest tube, in contrast,
+\(g_\text{1D}(\phi)\) nearly vanishes, i.e., hardly any two molecules share the same
+axial position. Instead, \(g_\text{1D}(z)\) shows a pronounced first peak of height
+\(\approx 9\) at \(2.9\)\,Å and further peaks spaced by \(\approx 2.8\)\,Å, whose heights
+are modulated with a period of \(\approx 19\)\,Å and which persist up to half the box
+length, the largest accessible distance. The water forms a helical chain (see the
+snapshot of the water without the CNT in \cref{si-fig:snapshot-cnt-r7} of the
+supplementary material). Such quasi-one-dimensional, ordered water is known from narrow
+nanotubes\cite{hummerWaterConductionHydrophobic2001, kogaFormationOrderedIce2001}.
+
+The angular and axial PDFs thus resolve the structure of confined water separately
+around the circumference and along the axis of the tube, which reveals how the
+interfacial layer changes from a liquid-like to a quasi-one-dimensional ordered
+structure with decreasing tube radius.

@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use these data or scripts, please cite the paper."
+type: dataset
+title: 'Data for: "MAICoS: A toolkit for the Molecular Analysis of Interfacial and Confined Systems"'
+abstract: >-
+  Sources, data and analysis code of the paper "MAICoS: A toolkit for the Molecular
+  Analysis of Interfacial and Confined Systems": the LaTeX files of the main text and the
+  supplementary material (REVTeX 4.2), the simulation setup, the MAICoS analyses, their
+  output, and the code that makes the figures.
+# Authors of the manuscript, in its order (keep in sync with manuscript/authors.tex)
+authors:
+  - family-names: Stooß
+    given-names: Henrik
+    orcid: "https://orcid.org/0000-0001-5450-267X"
+  - family-names: Loche
+    given-names: Philip
+    orcid: "https://orcid.org/0000-0002-9112-0010"
+  - family-names: Agrawal
+    given-names: Adyant
+  - family-names: Becker
+    given-names: Maximilian R.
+  - family-names: Fischer
+    given-names: Kira
+  - family-names: Gravelle
+    given-names: Simon
+  - family-names: Stärk
+    given-names: Philipp
+    orcid: "https://orcid.org/0000-0003-2321-5517"
+  - family-names: Schlaich
+    given-names: Alexander
+    orcid: "https://orcid.org/0000-0002-4250-363X"
+repository-code: "https://github.com/atomistic-lab/maicos-paper"
+license: CC-BY-4.0
+keywords:
+  - molecular dynamics
+  - interfaces
+  - confinement
+  - dielectric profiles
+  - MDAnalysis

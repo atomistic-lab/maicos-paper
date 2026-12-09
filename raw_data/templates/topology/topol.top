@@ -1,0 +1,26 @@
+{% macro parts(section_name) %}
+{% for itp in itps %}
+{% set part %}{% with section = section_name %}{% include "topology/" ~ itp %}{% endwith %}{% endset %}
+{% if part | trim %}
+{{ "\n" ~ part }}
+{%- endif %}
+{% endfor %}
+{% endmacro %}
+; {{ title }}
+{% for line in description | default([]) %}
+; {{ line }}
+{% endfor %}
+
+[ defaults ]
+; nbfunc  comb-rule gen-pairs fudgeLJ fudgeQQ
+  1       {{ comb_rule | default(1) }}         yes       {{ fudge_lj | default(1.0) }}     {{ fudge_qq | default(1.0) }}
+{{ parts("atomtypes") }}{{ parts("nonbond_params") }}{{ parts("moleculetype") }}
+[ system ]
+; Name
+{{ title }}
+
+[ molecules ]
+; Compound        #mols
+{% for name, number in molecules %}
+{{ "%-18s" | format(name) }}{{ number }}
+{% endfor %}

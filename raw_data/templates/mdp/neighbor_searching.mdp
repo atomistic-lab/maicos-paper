@@ -1,0 +1,9 @@
+; -----------------------------------------------------------------------------
+; NEIGHBOR SEARCHING
+; -----------------------------------------------------------------------------
+cutoff-scheme            = verlet
+nstlist                  = 20
+pbc                      = {{ pbc | default("xyz") }}
+periodic-molecules       = no
+verlet-buffer-tolerance  = 0.005
+

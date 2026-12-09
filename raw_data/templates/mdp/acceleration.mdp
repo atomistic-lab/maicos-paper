@@ -1,0 +1,11 @@
+{#
+constant acceleration
+acc_grps: list of groups (e.g. ["SOL"]); accelerate: one (ax, ay, az) per group in nm ps^-2
+(e.g. [(0, 0, 0.1)]).
+#}
+; -----------------------------------------------------------------------------
+; ACCELERATION
+; -----------------------------------------------------------------------------
+acc-grps                 = {{ acc_grps | join("   ") }}
+accelerate               = {{ "%-12s" | format(accelerate | map("join", " ") | join("   ")) }} ; nm ps^-2
+

@@ -1,0 +1,17 @@
+{% if section == "atomtypes" %}
+[ atomtypes ]
+;name  at.num  mass      charge  ptype   c6            c12
+ C     6       12.01100   0.000  A       0             0
+{% elif section == "nonbond_params" %}
+[ nonbond_params ]
+; i  j   func   c6            c12
+  C  OW  1      0.0022787435  3.3201228e-06   ; 4 eps sigma^6, 4 eps sigma^12
+{% elif section == "moleculetype" %}
+[ moleculetype ]
+; molname       nrexcl
+GRA             1
+
+[ atoms ]
+;   nr   type  resnr residue  atom   cgnr     charge       mass
+     1  C          1    GRA     C       1      0          12.01100
+{% endif %}

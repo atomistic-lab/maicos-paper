@@ -1,0 +1,20 @@
+; -----------------------------------------------------------------------------
+; PULL CODE (SHEAR)
+; -----------------------------------------------------------------------------
+pull                       = yes
+pull-ngroups               = 2
+pull-ncoords               = 1
+pull-nstxout               = 0          ; the COM separation along x is not defined
+pull-nstfout               = 0          ; the force is constant
+pull-pbc-ref-prev-step-com = yes        ; required by grompp for groups spanning the box
+pull-group1-name           = {{ pull_groups[0] }}
+pull-group1-pbcatom        = {{ pull_pbcatoms[0] }}
+pull-group2-name           = {{ pull_groups[1] }}
+pull-group2-pbcatom        = {{ pull_pbcatoms[1] }}
+pull-coord1-type           = constant-force
+pull-coord1-geometry       = direction-periodic
+pull-coord1-dim            = Y N N
+pull-coord1-vec            = 1 0 0
+pull-coord1-groups         = 1 2
+pull-coord1-k              = {{ pull_k }}
+

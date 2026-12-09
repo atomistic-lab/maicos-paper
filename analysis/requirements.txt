@@ -1,0 +1,14 @@
+# Python packages for the notebooks in this folder: the MAICoS analyses of the
+# trajectories (*.ipynb, run with REPROCESS_DATA=1) and the figures (plot_*.ipynb, run by
+# `make figures`).
+maicos>=0.13.2
+MDAnalysis
+numpy
+scipy
+matplotlib
+palettable
+# fork of mpltex with the style used for the figures (branch custom_design)
+mpltex @ https://github.com/PicoCentauri/mpltex/archive/dabfc16154cfd964856130a169412d35210f98d2.zip
+# to run the notebooks from the command line (make figures)
+ipython
+nbformat

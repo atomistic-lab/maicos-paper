@@ -1,0 +1,11 @@
+{% set groups = tc_grps | default(["System"]) %}
+{% set n = groups | length %}
+; -----------------------------------------------------------------------------
+; TEMPERATURE COUPLING
+; -----------------------------------------------------------------------------
+tcoupl                   = v-rescale
+tc_grps                  = {{ groups | join("   ") }}
+{% set tau %}{% for g in groups %}{{ "%-7s" | format("-1" if g in tc_uncoupled | default([]) else "1.0") }}{% endfor %}{% endset %}
+tau_t                    = {{ "%-12s" | format(tau | trim) }} ; ps
+ref_t                    = {{ "%-12s" | format((("%-7s" | format(T)) * n) | trim) }} ; K
+

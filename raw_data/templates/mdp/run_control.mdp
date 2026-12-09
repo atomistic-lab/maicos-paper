@@ -1,0 +1,17 @@
+; -----------------------------------------------------------------------------
+; RUN CONTROL
+; -----------------------------------------------------------------------------
+{% if define is defined %}
+define                   = {{ define }}
+{% endif %}
+{% if integrator | default("md") == "steep" %}
+integrator               = steep
+emtol                    = 100          ; kJ mol^-1 nm^-1
+emstep                   = 0.01         ; nm
+nsteps                   = 50000
+{% else %}
+integrator               = md
+dt                       = 0.002        ; ps
+nsteps                   = {{ "%-12s" | format(nsteps) }} ; {{ length }}
+{% endif %}
+

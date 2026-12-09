@@ -1,0 +1,51 @@
+\usepackage[english]{babel}
+\usepackage{amssymb}
+\usepackage[fleqn]{mathtools}
+\usepackage{color}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\usepackage{physics}
+\usepackage{csquotes}
+\usepackage[capitalise]{cleveref}
+\usepackage{etoolbox}
+
+\makeatletter
+\def\author@footnotes#1{%
+  \begingroup
+    \def\@join##1##2##3{%
+      ##2\@if@empty{##2}{}{\comma@space}\frontmatter@footnote{##3}}%
+    #1%
+  \endgroup}
+\patchcmd{\doauthor}{\frontmatter@footnote{#2}}{\author@footnotes{#2}}{}%
+  {\PackageWarning{preamble}{Could not patch \string\doauthor}}
+\makeatother
+
+\newcommand{\manuscripttitle}{MAICoS:\ A toolkit for the Molecular Analysis
+of Interfacial and Confined Systems}
+
+% Review marks. They are shown by default. Defining \hidemarks before the
+% preamble (`make nomarks`) builds a clean PDF without them:
+%   \hl{text}           text to check: red, plain text when hidden
+%   \placeholder{text}  content still to be written: red [text], plain [text] when hidden
+%   \task{text}         to-do: blue [text], removed when hidden
+%   \note{text}         comment on the text: red [text], removed when hidden
+\newif\ifshowmarks \showmarkstrue
+\ifdefined\hidemarks \showmarksfalse \fi
+\makeatletter
+\ifshowmarks
+  \DeclareRobustCommand{\reviewmark}[2]{{\color{#1}#2}}
+  \DeclareRobustCommand{\hl}[1]{{\color{red}#1}}
+  \DeclareRobustCommand{\placeholder}[1]{{\color{red}[#1]}}
+\else
+  % \@bsphack/\@esphack keep a single space where a mark is removed
+  \DeclareRobustCommand{\reviewmark}[2]{\@bsphack\@esphack}
+  \DeclareRobustCommand{\hl}[1]{#1}
+  \DeclareRobustCommand{\placeholder}[1]{[#1]}
+\fi
+\makeatother
+\newcommand{\task}[1]{\reviewmark{blue}{[\textbf{TODO:} #1]}}
+\newcommand{\note}[1]{\reviewmark{red}{[#1]}}
+% Proof-reading marks (remove before submission):
+% \chkerr: error or inconsistency to check, \chkimp: suggested improvement
+\DeclareRobustCommand{\chkerr}[1]{\reviewmark{blue}{[\textbf{Check:} #1]}}
+\DeclareRobustCommand{\chkimp}[1]{\reviewmark{magenta}{[\textbf{Improve:} #1]}}

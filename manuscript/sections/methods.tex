@@ -1,0 +1,362 @@
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Design principles}\label{sec:design-principles}
+
+\begin{figure*}
+  \includegraphics[width=17cm]{figures/maicos-design}
+  \caption{\label{fig:maicos-design}
+    Class inheritance diagram of the MAICoS core. \texttt{AnalysisBase} (red) is the
+    base of the geometry classes (orange) \texttt{PlanarBase} and \texttt{SphereBase},
+    and \texttt{CylinderBase} derives from \texttt{PlanarBase}; each
+    \texttt{Profile(\dots)Base} class (yellow) combines one of them with
+    \texttt{ProfileBase} (green). Solid arrows point from a base class to the class
+    derived from it, dashed arrows point from a
+    helper to the class that uses it. Observables are accumulated by the
+    \texttt{MomentAccumulator}; \texttt{lib.math} and \texttt{lib.weights} provide
+    mathematical helper and weighting functions (helpers in blue).
+    }
+\end{figure*}
+
+MAICoS analysis modules are built on top of stacked core classes, as illustrated by the
+class inheritance diagram in \cref{fig:maicos-design}. For spatially resolved analysis,
+these are split into the most common geometries. Each subclass inherits and provides
+general and geometry-specific methods and attributes. The foundation of all these
+classes is MAICoS' \texttt{AnalysisBase}, which inherits from and extends the
+\texttt{AnalysisBase} class of MDAnalysis. It takes care of the general
+aspects of each analysis, which are discussed in detail below:
+
+\textbf{Atom selection.} MAICoS builds on top of the MDAnalysis \texttt{Universe} and
+atom selection system; therefore, all analysis modules work on selected subsets of the
+whole simulation. This allows investigating different components individually,
+for example splitting the contributions of solvent and solute to a single observable.
+Moreover, several analyses of the same trajectory, e.g., for different atom selections
+or different observables, can be combined in an \texttt{AnalysisCollection}, which runs
+all of them within a single pass over the trajectory. This reduces I/O load and speeds
+up the analysis.
+
+\textbf{Translational coordinate transformations and unit cell wrapping.} MAICoS places
+the coordinate origin of every analysis at the center of the simulation cell.
+Optionally, a reference structure, denoted by \texttt{refgroup}, can be given, whose
+center of mass (com) is translated to this origin in each frame of the analysis.
+Since some analyses require whole molecules (e.g., the dielectric ones), molecules can be
+unwrapped before this translation. All coordinates are then wrapped into the primary
+unit cell, either atom by atom or, to keep molecules whole, molecule by molecule.
+This centering makes it possible to investigate systems that
+translate over time, such as soft interfaces or moving
+molecules. However, users are not forced to give a \texttt{refgroup}. If no such
+reference structure is given, MAICoS takes the frame-specific center of the simulation
+cell as the origin.
+User-provided ranges for spatial analysis are always relative to this
+origin and not in absolute box coordinates. For example, a planar analysis
+with $z_\mathrm{max} = 0$ considers only atoms below the com of the \texttt{refgroup},
+whereas additionally setting $z_\mathrm{min} = -2\,\text{Å}$ restricts it to a
+$2\,\text{Å}$ slab.
+
+\textbf{Trajectory iteration.} Following the structure provided by MDAnalysis, each
+module implements an initialization, a prepare, a single frame, and a conclude method. \texttt{AnalysisBase} then runs the analysis
+by calling these methods throughout the MD trajectory. Users can specify the first and last
+frame as well as a step size, or analyze only selected frames.
+
+\textbf{Observable management and error estimation.} In each frame, a module stores
+its observables, either scalars or arrays such as profiles, by name in a container
+of \texttt{AnalysisBase}. A \texttt{MomentAccumulator} merges
+them into running means and variances using Welford's online
+algorithm\cite{welfordNoteMethodCalculating1962}. No per-frame
+data are stored, so memory usage does not grow with the length of the trajectory.
+Many results, such as the dielectric profiles of \cref{eq:fluct_diss_par} below, are functions
+of several averages computed from the same configurations, whose errors are correlated.
+Modules can therefore request the covariance between pairs of observables, which MAICoS
+then includes when propagating errors, as detailed in \cref{si-sec:observables} of the
+supplementary material.
+
+\textbf{Correlation time estimation.} The standard errors obtained from the
+\texttt{MomentAccumulator} and their propagation assume that successive
+frames are uncorrelated, which users cannot always guarantee. MAICoS therefore estimates
+the integrated autocorrelation time $\tau$\cite{choderaUseWeightedHistogram2007} of a representative
+observable, choosing the summation window with Sokal's automatic windowing
+method\cite{sokalMonteCarloMethods1997}. If $\tau$ exceeds half the interval between analyzed
+frames, MAICoS warns the user and suggests increasing the step size by a factor of
+$\lceil 1 + 2\tau \rceil$; the reported errors themselves are not corrected. Users are
+also warned if the trajectory is too short for a reliable estimate. For the dielectric
+modules, the representative observable is the total dipole moment: its in-plane
+magnitude for planar, its axial component for cylindrical, and its radial component for
+spherical geometries. For profiles, it is chosen as the central bin, i.e., the middle bin for
+planar and the innermost bin for cylindrical or spherical profiles. The PDF modules
+(\cref{sec:pdf}) do not estimate a correlation time.
+
+\textbf{On-the-fly output.} MAICoS can update the analysis results while an
+analysis is running. This is particularly useful for long
+trajectories, as it allows users to check the analysis parameters
+before a run has finished.
+
+\textbf{Modular architecture and CLI.}
+MAICoS provides a hierarchical command-line interface, where \texttt{maicos} is the main entry point
+and the individual modules are available as subcommands, for example:
+%
+\begin{verbatim}
+   maicos densityplanar
+\end{verbatim}
+%
+calls the module for calculating a planar density profile. From within Python
+scripts, the API is very similar:
+%
+\begin{verbatim}
+   maicos.DensityPlanar
+\end{verbatim}
+%
+creates an object for calculating a planar density profile. MAICoS version 0.13.2,
+which was used for this work, provides fourteen analysis modules, most of which are demonstrated in \cref{sec:application}.
+
+\subsection{Spatially resolved analysis}
+
+Density functions, such as number or mass densities, are one possible choice of
+observables that can be derived from simulation trajectories. For planar systems, like
+biological membranes, it is convenient to project the local density onto the plane normal
+to obtain one-dimensional profiles. A similar approach can be applied to cylindrical [with
+projections onto the radial (\(r\)) or axial (\(z\)) axis] or
+spherical (radial axis) systems. In fact, this approach is not limited to density
+profiles (for which the number of particles per volume is aggregated), but can be
+generalized to any weighting function. This spatially resolved aggregation
+of weights is the cornerstone of MAICoS' analysis of interfacial and confined systems.
+
+Based on the \texttt{AnalysisBase}, MAICoS provides intermediate core classes for the
+three fundamental geometries, namely \texttt{PlanarBase}, \texttt{CylinderBase}, and
+\texttt{SphereBase} (see \cref{fig:maicos-design}). These classes perform the coordinate transformation (i.e.,
+from the typically Cartesian simulation coordinates to those of the desired symmetry), restrict the analysis
+to the relevant range of the simulation domain ($z_\mathrm{min/max}$ or
+$r_\mathrm{min/max}$), and set the spatial resolution ($\Delta z$ or $\Delta r$) of
+the analysis. A design principle of MAICoS for spatial analysis is that the user
+provides the spatial resolution via the \texttt{bin\_width} parameter rather than a
+total number of bins. This way, an analysis is easily transferable to systems of
+different size without additional considerations about the spatial resolution.
+
+By combining the three geometric base classes with the \texttt{ProfileBase} class, MAICoS
+provides three corresponding high-level classes: \texttt{ProfilePlanarBase}, \texttt{ProfileCylinderBase}, and
+\texttt{ProfileSphereBase}. When developing a new analysis class based on one of these
+three classes, only a single \texttt{weight} function has to be provided. MAICoS ships
+with a set of common weighting functions (\texttt{lib.weights}), which can easily be
+extended to create custom analysis modules as shown in the online
+documentation \cite{maicosdeveloperteamMAICoSMolecularAnalysis2026}.
+For instance, using the atomic mass as the weight yields mass density
+profiles, as implemented e.g.\ in \texttt{DensityPlanar}; atomic or molecular velocities yield
+velocity profiles, as implemented in \texttt{VelocityPlanar}; and dipole
+orientations yield orientation profiles, as implemented e.g.\ in
+\texttt{DiporderPlanar}. Corresponding modules also exist for the other geometries.
+
+\subsection{Dielectric profiles}
+Dielectric profiles have emerged as a well-defined concept describing the linear
+response of nanoconfined fluids to external electric
+fields\cite{sternCalculationDielectricPermittivity2003,schlaichWaterDielectricEffects2016,bonthuisProfileStaticPermittivity2012}. 
+MAICoS provides analysis modules that calculate the dielectric profile for
+planar, cylindrical, and spherical geometries.
+
+The spatially resolved dielectric profiles are derived from the general linear
+response relation \cite{starkStaticDielectricPermittivity2026}
+%
+\begin{equation}
+  \label{eq:lin_res_dielectric}
+  \Delta \vec{D} (\vec{r}) = \varepsilon_0 \int _{V} \varepsilon
+  (\vec{r}, \vec{r}^{\,\prime}) \Delta \vec{E}(\vec{r}^{\,\prime})\,\mathrm{d}^3 r',
+\end{equation}
+%
+which relates the response $\Delta \vec{D}(\vec{r})$ of the displacement field to a
+perturbation $\Delta \vec{E}(\vec{r}^{\,\prime})$ in the electric field throughout the system
+volume $V$. In this context, $\varepsilon(\vec{r}, \vec{r}^{\,\prime})$ is the dielectric tensor describing the
+response that is generally expected to be anisotropic and nonlocal for
+confined fluids at the nanoscale\cite{kornyshevNonlocalDielectricSaturation1997}.
+
+As has been shown extensively in the literature, the above relation can be simplified if
+symmetries are present in the system. For instance, in planar geometry,
+\cref{eq:lin_res_dielectric} is entirely characterized by $\varepsilon_\perp^{-1} (z)$ and 
+$\varepsilon_\parallel (z)$\cite{starkStaticDielectricPermittivity2026}, which are
+defined by
+%
+\begin{equation}
+  \label{eq:parallel_eps}
+  \varepsilon_\parallel (z) := \int_V \varepsilon_\parallel (z,
+  \vec{r}^{\,\prime})\,\mathrm{d}^3 r' = \frac{D_\parallel (z)}{\varepsilon_0 E_\parallel},
+\end{equation}
+%
+as well as
+%
+\begin{equation}
+  \label{eq:perp_eps_inv}
+  \varepsilon_\perp^{-1} (z) := \int_V \varepsilon_\perp^{-1} (z,
+  \vec{r}^{\,\prime})\,\mathrm{d}^3 r' = \frac{\varepsilon_0 E_\perp (z)}{D_\perp}.
+\end{equation}
+%
+These relations are exact given translational invariance in the in-plane
+directions, $\nabla \times \vec{E} = 0$, and in the absence of free charges (i.e.,
+ions), $\nabla \cdot \vec{D} = 0$.
+Here, $\parallel$ ($\perp$) refer to the components of the field that are
+parallel (perpendicular) to the planar confinement (we assume that the $z$-axis is
+aligned with the direction perpendicular to the confining planar walls). These
+dielectric profiles fully capture the nonlocal, anisotropic response of fluids in
+planar confinement. 
+Analogous relations, illustrated below, hold for cylindrical confinement, yielding the axial and inverse
+radial dielectric profiles\cite{locheGiantAxialDielectric2019}, as well as for
+spherical confinement, where the inverse radial dielectric profile
+contains the full information\cite{schaafDielectricResponseWater2015}.
+
+The standard way of calculating dielectric profiles in MAICoS follows from the
+fluctuation--dissipation theorem, which allows for the calculation of dielectric
+profiles without the need for explicit perturbing fields in simulations
+(examples of the latter are provided in the
+documentation)\cite{starkStaticDielectricPermittivity2026}.
+As has been shown in Refs.~\citenum{sternCalculationDielectricPermittivity2003} and
+\citenum{bonthuisProfileStaticPermittivity2012},
+%
+\begin{equation}
+  \label{eq:fluct_diss_par}
+  \varepsilon_\parallel (z) = 1 + \frac{c_\parallel (z)}{\varepsilon_0 k _{\text{B}}T }
+  \qquad \text{and}
+  \qquad \varepsilon_\perp^{-1} (z) = 1 - \frac{c_\perp (z)}{\varepsilon_0 k
+  _{\text{B}}T},
+\end{equation}
+%
+with $c_\alpha = \expval{m_\alpha (z) M_\alpha} - \expval{m_\alpha(z)}\expval{M_\alpha}$
+being the covariance of the polarization density profile $m_\alpha (z)$ and the system dipole
+$M_\alpha$ in the perpendicular ($\alpha = \perp$) or parallel ($\alpha =
+\parallel$) direction. The form given above for $\varepsilon_\perp^{-1} (z)$ is exact for two-dimensionally
+periodic systems, i.e., simulations that are periodic in the lateral but not in the
+perpendicular direction\cite{starkStaticDielectricPermittivity2026}. However, for
+simulations with three-dimensional periodicity (i.e., an infinite stack of
+planar systems), \cref{eq:fluct_diss_par} needs to be
+modified\cite{schlaichWaterDielectricEffects2016}:
+%
+\begin{equation}
+  \label{eq:fluct_diss_per}
+  \varepsilon_\perp^{-1} (z) = 1 - \frac{c_\perp (z)}{\varepsilon_0 k
+  _{\text{B}}T + C_\perp/V},
+\end{equation}
+%
+where $C_\perp = A \int c_\perp (z')\,\mathrm{d}z'$ is the variance of the total
+system dipole moment and $V$
+the volume of a single simulation cell.
+
+The calculation of the covariance terms appearing in
+\cref{eq:fluct_diss_par,eq:fluct_diss_per} is conveniently performed by the
+\texttt{MomentAccumulator} (\cref{fig:maicos-design}), which also
+yields error estimates for composite
+observables such as the dielectric profiles.
+The main practical difficulty in determining dielectric profiles
+from simulation trajectories lies
+in the correct calculation of $m_\alpha(z)$. As Bonthuis et
+al.\cite{bonthuisProfileStaticPermittivity2012} have shown,
+%
+\begin{equation}
+  \label{eq:m_perp}
+  m_\perp(z) = - \int_{-L/2}^z \rho_q (z')\,\mathrm{d}z',
+\end{equation}
+%
+where $\rho_q (z)$ is the instantaneous (per-frame) charge density along the $z$-axis
+and $L$ is the length of the simulation box in the $z$ direction.
+
+The calculation of $m_\parallel (z)$, on the other hand, is slightly more involved.
+MAICoS uses the method of \enquote{virtual cuts}, first proposed
+in Ref.~\citenum{bonthuisProfileStaticPermittivity2012}, where the system is cut along a
+number of planes
+parallel to the $z$-axis. Each of these virtual cuts
+divides the system into two parts. Any nonzero charge in these
+parts must be due to molecules that are cut by the plane, i.e., due to a surface charge
+$\sigma_\parallel (z)$, and we can associate\cite{bonthuisProfileStaticPermittivity2012}
+%
+\begin{equation}
+  \label{eq:m_par}
+  m_\parallel (z) = \mp \sigma_\parallel (z),
+\end{equation}
+%
+where the sign depends on which subsystem we count the charge in. To make full use
+of the information available in the trajectory, MAICoS performs a large number of
+such cuts across both the $x$- and
+$y$-axes and averages the results.
+Furthermore, molecules must be cut only by the virtual plane and not by the periodic
+boundaries, which requires careful attention to the periodic boundary conditions of the
+simulation\cite{starkStaticDielectricPermittivity2026}. A molecule that is broken across
+a periodic boundary spans the whole box, so that every virtual plane between its
+fragments cuts it and adds a spurious surface charge, while its apparent dipole moment,
+of the order of the box length, corrupts the total dipole moment. MAICoS therefore
+makes all molecules whole via MDAnalysis before the cuts are evaluated, which ensures
+that \cref{eq:m_par} holds.
+Analogous expressions for dielectric profiles in cylindrical
+and spherical geometries\cite{locheGiantAxialDielectric2019,schaafDielectricResponseWater2015},
+introduced below, are implemented in \texttt{DielectricCylinder} and
+\texttt{DielectricSphere}.
+
+\subsection{Pair distribution functions}\label{sec:pdf}
+
+The PDF describes the spatial correlation between atoms. It
+provides insight into the microstructure, the formation of clusters, and the positions of
+neighboring particles. In homogeneous and isotropic (bulk) systems, the PDF reduces to
+the well-known RDF as $g(\vec{r})=p(\vec{r})/\rho^\text{(bulk)}$, where
+$\rho^\text{(bulk)}$ denotes the bulk number density.
+%
+Here, we present the two-dimensional (planar) PDF $p_\text{2D}(r)$, which
+restricts the distribution to particles lying at distance $r$ in the same
+plane perpendicular to the $z$-axis.
+We also present the one-dimensional (angular and axial) PDFs
+$p_\text{1D}(\phi)$ and $p_\text{1D}(z)$,
+where the distribution is restricted to particles lying on the same cylinder and, in
+addition, at the same axial position (angular PDF) or at the same angular position, i.e.,
+on a line parallel to the cylinder axis (axial PDF).
+%
+% explanation of what the RDF does
+The two-dimensional PDF is calculated as
+%
+\begin{equation}
+  \label{eq:rdfplanar}
+  p_{\text{2D}}(r) = \left \langle \frac{1}{N_{A}} \sum_{i}^{N_{A}}
+  \frac{1}{2 \pi r}
+  \sum_{j}^{N_{B}} \delta(r - r_{ij}) \delta(z_{ij})
+  \right \rangle,
+\end{equation}
+%
+where the angle brackets $\langle\cdot\rangle$ denote the ensemble average,
+and the sums run over
+all particles $i$ and $j$ in group $A$ and group $B$, respectively, with $N_{A}$
+the number of particles of group $A$ in the slab. $r_{ij}$ is the
+in-plane distance between particle $i$ and particle $j$, and $z_{ij} = z_i - z_j$ is the
+distance in the $z$ direction. This definition gives the average probability density of $B$
+particles in the plane of particle $i$ of group $A$ as a function of their
+lateral distance $r$.
+% Therefore, it can be used in systems which are inhomogeneous in $z$ direction.
+
+Similarly, the one-dimensional PDFs on the cylinder of radius $r$ are calculated as
+%
+\begin{equation}
+  \label{eq:rdfcylinder}
+  \begin{split}
+    p_{\text{1D}}(\phi; r) & = \left \langle \frac{1}{2 r N_{A}} \sum_{i}^{N_{A}}
+    \sum_{j}^{N_{B}} \delta(\phi - |\phi_{ij}|) \delta(\Delta r_{ij}) \delta(z_{ij})
+    \right \rangle,                                                      \\
+    p_{\text{1D}}(z; r)    & = \left \langle \frac{1}{2 r N_{A}} \sum_{i}^{N_{A}}
+    \sum_{j}^{N_{B}} \delta(z - |z_{ij}|) \delta(\Delta r_{ij}) \delta(\phi_{ij})
+    \right \rangle,
+  \end{split}
+\end{equation}
+%
+where the sum over $i$ runs over the $N_A$ particles of group $A$ in a thin radial
+slice centered at $r$, $\Delta r_{ij} = r_i - r_j$ is the difference of the radial
+coordinates, $\phi_{ij}$ the angular distance, and $z_{ij}$ the axial distance between
+particle $i$ and particle $j$.
+The factor $1/2$ accounts for counting $B$ particles on both sides ($\pm\phi$ or $\pm
+z$) of particle $i$. The factor $1/r$ is the Jacobian of the cylindrical coordinates,
+which converts the angular $\delta$ function into one of arc length on the cylinder
+through particle $i$, so that both PDFs are number probability densities. Strictly, this
+Jacobian is $1/r_i$; for a thin slice, the radius $r_i$ of each particle is replaced by
+the slice center $r$. For brevity, we write $p_\text{1D}(\phi)$ and $p_\text{1D}(z)$ when
+the slice is clear from the context.
+% Therefore, these PDFs can be used in systems which are inhomogeneous in radial ($r$)
+% direction.
+For a detailed derivation and discretization for implementation, see
+\cref{si-sec:pdf-derivation} of the supplementary material.
+%
+The PDF profiles are readily available through \texttt{PDFPlanar} and
+\texttt{PDFCylinder}, and can be used for systems with inhomogeneous density profiles in
+the $z$ and $r$ directions, respectively.
+As defined in \cref{eq:rdfplanar,eq:rdfcylinder}, the PDFs are number densities. To
+obtain dimensionless PDFs that approach unity at large distances, they have to be
+normalized by a reference density. \texttt{PDFCylinder} optionally uses the density of
+$B$ in the cylindrical shell, whereas for \texttt{PDFPlanar} the density in the plane
+is not known a priori and has to be chosen by the user.

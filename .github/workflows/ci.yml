@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    container: python:3.11
+    steps:
+      - uses: actions/checkout@v7
+      - run: python -m pip install -U tox
+      - run: python -m tox -e lint
+
+  figures:
+    runs-on: ubuntu-latest
+    container: python:3.11
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install LaTeX
+        run: |
+          apt-get update -q -y
+          apt-get -y install texlive-base texlive-fonts-recommended \
+            texlive-fonts-extra dvipng cm-super texlive-science
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r analysis/requirements.txt
+      - run: make figures
+      - uses: actions/upload-artifact@v7
+        with:
+          name: figures
+          path: |
+            manuscript/figures
+            si/figures
+          retention-days: 7
+
+  build:
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    needs: figures
+    env:
+      MANUSCRIPT_NAME: manuscript
+      SUPPLEMENTAL_NAME: supplemental_info
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: figures
+          path: .
+      - run: make main supplement
+      # Potential cross references are already done in the SI but not in the main
+      # text as this was built before the SI
+      - run: make main
+      - run: |
+          mv manuscript/$MANUSCRIPT_NAME.pdf $MANUSCRIPT_NAME.pdf
+          mv si/$SUPPLEMENTAL_NAME.pdf $SUPPLEMENTAL_NAME.pdf
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pdfs
+          path: |
+            ${{ env.MANUSCRIPT_NAME }}.pdf
+            ${{ env.SUPPLEMENTAL_NAME }}.pdf
+          retention-days: 7
